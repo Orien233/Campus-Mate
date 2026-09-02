@@ -44,6 +44,10 @@ class LlmSettingsRepository(context: Context) : LlmScheduleParseSettingsSource {
                 KEY_FILE_ANALYSIS_ENABLED,
                 default.fileAnalysisEnabled
             ),
+            teacherLookupEnabled = preferences.getBoolean(
+                KEY_TEACHER_LOOKUP_ENABLED,
+                default.teacherLookupEnabled
+            ),
             multimodalCapability = preferences.getEnum(
                 KEY_MULTIMODAL_CAPABILITY,
                 default.multimodalCapability
@@ -70,6 +74,7 @@ class LlmSettingsRepository(context: Context) : LlmScheduleParseSettingsSource {
             .putBoolean(KEY_PLAN_GENERATE_ENABLED, config.planGenerateEnabled)
             .putBoolean(KEY_DASHBOARD_ADVICE_ENABLED, config.dashboardAdviceEnabled)
             .putBoolean(KEY_FILE_ANALYSIS_ENABLED, config.fileAnalysisEnabled)
+            .putBoolean(KEY_TEACHER_LOOKUP_ENABLED, config.teacherLookupEnabled)
             .putString(KEY_MULTIMODAL_CAPABILITY, config.multimodalCapability.name)
             .putString(KEY_SCHEDULE_PARSE_MODE, config.scheduleParseMode.name)
             .putString(KEY_PROVIDER_PRESET_ID, config.providerPresetId)
@@ -121,6 +126,7 @@ class LlmSettingsRepository(context: Context) : LlmScheduleParseSettingsSource {
         private const val KEY_PLAN_GENERATE_ENABLED = "plan_generate_enabled"
         private const val KEY_DASHBOARD_ADVICE_ENABLED = "dashboard_advice_enabled"
         private const val KEY_FILE_ANALYSIS_ENABLED = "file_analysis_enabled"
+        private const val KEY_TEACHER_LOOKUP_ENABLED = "teacher_lookup_enabled"
         private const val KEY_MULTIMODAL_CAPABILITY = "multimodal_capability"
         private const val KEY_SCHEDULE_PARSE_MODE = "schedule_parse_mode"
         private const val KEY_PROVIDER_PRESET_ID = "provider_preset_id"
