@@ -9,6 +9,7 @@ import androidx.lifecycle.lifecycleScope
 import com.example.campusmate.R
 import com.example.campusmate.data.model.Course
 import com.example.campusmate.data.repository.CourseRepository
+import com.example.campusmate.ui.buddy.TeacherContactLookupLauncher
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -198,12 +199,18 @@ class CourseEditActivity : AppCompatActivity() {
     private fun persistCourse(course: Course) {
         lifecycleScope.launch {
             try {
-                val success = withContext(Dispatchers.IO) {
-                    if (course.id > 0L) repository.updateCourse(course)
-                    else repository.addCourse(course) > 0L
+                val savedId = withContext(Dispatchers.IO) {
+                    if (course.id > 0L) {
+                        if (repository.updateCourse(course)) course.id else -1L
+                    } else {
+                        repository.addCourse(course)
+                    }
                 }
-                if (success) {
+                if (savedId > 0L) {
                     setResult(RESULT_OK)
+                    if (course.id == 0L) {
+                        TeacherContactLookupLauncher.launchIfEnabled(this@CourseEditActivity, listOf(savedId))
+                    }
                     finish()
                 } else {
                     saveButton.isEnabled = true

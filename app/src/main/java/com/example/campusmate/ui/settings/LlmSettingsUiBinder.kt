@@ -16,6 +16,7 @@ import com.example.campusmate.domain.llm.LlmGenerateResult
 import com.example.campusmate.domain.llm.LlmHttpUtils
 import com.example.campusmate.domain.llm.LlmProviderPresets
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.switchmaterial.SwitchMaterial
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.textfield.TextInputEditText
@@ -37,6 +38,7 @@ class LlmSettingsUiBinder(
     private lateinit var planGenerateSwitch: SwitchMaterial
     private lateinit var dashboardAdviceSwitch: SwitchMaterial
     private lateinit var fileAnalysisSwitch: SwitchMaterial
+    private lateinit var teacherLookupSwitch: SwitchMaterial
     private lateinit var providerInput: MaterialAutoCompleteTextView
     private lateinit var baseUrlInputLayout: TextInputLayout
     private lateinit var baseUrlInput: TextInputEditText
@@ -84,6 +86,7 @@ class LlmSettingsUiBinder(
         planGenerateSwitch = rootView.findViewById(R.id.llmPlanGenerateSwitch)
         dashboardAdviceSwitch = rootView.findViewById(R.id.llmDashboardAdviceSwitch)
         fileAnalysisSwitch = rootView.findViewById(R.id.llmFileAnalysisSwitch)
+        teacherLookupSwitch = rootView.findViewById(R.id.llmTeacherLookupSwitch)
         providerInput = rootView.findViewById(R.id.llmProviderInput)
         baseUrlInputLayout = rootView.findViewById(R.id.llmBaseUrlInputLayout)
         baseUrlInput = rootView.findViewById(R.id.llmBaseUrlInput)
@@ -159,6 +162,7 @@ class LlmSettingsUiBinder(
         planGenerateSwitch.isChecked = config.planGenerateEnabled
         dashboardAdviceSwitch.isChecked = config.dashboardAdviceEnabled
         fileAnalysisSwitch.isChecked = config.fileAnalysisEnabled
+        teacherLookupSwitch.isChecked = config.teacherLookupEnabled
         providerInput.setText(selectedPreset.displayName, false)
         baseUrlInput.setText(config.baseUrl)
         modelInput.setText(config.model)
@@ -173,6 +177,17 @@ class LlmSettingsUiBinder(
     }
 
     private fun setupActions() {
+        teacherLookupSwitch.setOnCheckedChangeListener { _, checked ->
+            if (checked) {
+                MaterialAlertDialogBuilder(fragment.requireContext())
+                    .setTitle(R.string.teacher_lookup_consent_title)
+                    .setMessage(R.string.teacher_lookup_consent_message)
+                    .setNegativeButton(android.R.string.cancel) { _, _ -> teacherLookupSwitch.isChecked = false }
+                    .setPositiveButton(R.string.teacher_lookup_consent_allow, null)
+                    .setOnCancelListener { teacherLookupSwitch.isChecked = false }
+                    .show()
+            }
+        }
         apiKeyInput.setOnFocusChangeListener { _, hasFocus ->
             val value = apiKeyInput.text?.toString().orEmpty()
             if (hasFocus && LlmSettingsRepository.hasMaskedShape(value)) {
@@ -310,6 +325,7 @@ class LlmSettingsUiBinder(
             planGenerateEnabled = planGenerateSwitch.isChecked,
             dashboardAdviceEnabled = dashboardAdviceSwitch.isChecked,
             fileAnalysisEnabled = fileAnalysisSwitch.isChecked,
+            teacherLookupEnabled = teacherLookupSwitch.isChecked,
             multimodalCapability = resolveMultimodalCapability(),
             providerPresetId = preset.id,
             providerType = providerType,

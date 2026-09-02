@@ -15,6 +15,7 @@ import com.example.campusmate.domain.ai.command.AiRecordChangeApplier
 import com.example.campusmate.domain.ai.command.AiRecordCommandEnvelope
 import com.example.campusmate.domain.ai.command.AiRecordOperation
 import com.example.campusmate.domain.ai.command.RepositoryAiRecordChangeGateway
+import com.example.campusmate.ui.buddy.TeacherContactLookupLauncher
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
@@ -114,6 +115,9 @@ class AiRecordChangePreviewActivity : AppCompatActivity() {
                 .setMessage(message)
                 .setPositiveButton(android.R.string.ok) { _, _ ->
                     setResult(RESULT_OK)
+                    TeacherContactLookupLauncher.launchIfEnabled(
+                        this@AiRecordChangePreviewActivity, report.createdCourseIds
+                    )
                     finish()
                 }
                 .setCancelable(false)
