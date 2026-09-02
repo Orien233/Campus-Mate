@@ -36,7 +36,7 @@ class DemoDataRepository(context: Context) {
                 importedCount = courseIds.size,
                 skippedCount = 0,
                 conflictCount = 1,
-                message = "演示数据：课程、任务、计划、专注记录、热力图和学习伙伴样例"
+                message = "演示数据：课程、任务、计划、专注记录、热力图和联系人样例"
             )
         )
         return DemoSeedResult(
@@ -207,7 +207,7 @@ class DemoDataRepository(context: Context) {
                 major = "软件工程",
                 grade = "大三",
                 bio = "用于课程项目答辩的本地学习名片。",
-                github = "campusmate-demo",
+                url = "https://example.com/campusmate-demo",
                 email = "demo@example.edu",
                 showEmail = true
             )
@@ -218,8 +218,8 @@ class DemoDataRepository(context: Context) {
                 school = "北京交通大学",
                 major = "计算机科学与技术",
                 grade = "大三",
-                bio = "通过二维码确认添加的学习伙伴。",
-                github = "campusmate-buddy-a",
+                bio = "通过二维码确认添加的联系人。",
+                url = "https://example.com/campusmate-contact-a",
                 email = "buddy-a@example.edu",
                 source = StudyBuddy.SOURCE_QR,
                 note = "答辩演示伙伴"

@@ -63,7 +63,7 @@ class EditProfileActivity : AppCompatActivity() {
                 findViewById<TextInputEditText>(R.id.majorInput).setText(profile.major)
                 findViewById<TextInputEditText>(R.id.gradeInput).setText(profile.grade)
                 findViewById<TextInputEditText>(R.id.bioInput).setText(profile.bio)
-                findViewById<TextInputEditText>(R.id.githubInput).setText(profile.github)
+                findViewById<TextInputEditText>(R.id.urlInput).setText(profile.url)
                 findViewById<TextInputEditText>(R.id.emailInput).setText(profile.email)
                 findViewById<TextInputEditText>(R.id.phoneInput).setText(profile.phone)
                 findViewById<SwitchMaterial>(R.id.showEmailSwitch).isChecked = profile.showEmail
@@ -89,7 +89,7 @@ class EditProfileActivity : AppCompatActivity() {
             grade = inputTextOrNull(R.id.gradeInput),
             bio = inputTextOrNull(R.id.bioInput),
             avatarUri = null,
-            github = inputTextOrNull(R.id.githubInput),
+            url = inputTextOrNull(R.id.urlInput),
             email = inputTextOrNull(R.id.emailInput),
             phone = inputTextOrNull(R.id.phoneInput),
             showEmail = findViewById<SwitchMaterial>(R.id.showEmailSwitch).isChecked,

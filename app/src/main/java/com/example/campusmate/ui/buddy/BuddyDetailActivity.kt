@@ -72,9 +72,12 @@ class BuddyDetailActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.buddyDetailSchoolText).text =
             ProfileUiFormatter.schoolLine(buddy.school, buddy.major, buddy.grade)
         findViewById<TextView>(R.id.buddyDetailBioText).text = ProfileUiFormatter.optional(buddy.bio)
-        findViewById<TextView>(R.id.buddyDetailGithubText).text = "GitHub：${ProfileUiFormatter.optional(buddy.github)}"
-        findViewById<TextView>(R.id.buddyDetailEmailText).text = "邮箱：${ProfileUiFormatter.optional(buddy.email)}"
-        findViewById<TextView>(R.id.buddyDetailPhoneText).text = "手机号：${ProfileUiFormatter.optional(buddy.phone)}"
+        findViewById<TextView>(R.id.buddyDetailUrlText).text =
+            ProfileUiFormatter.field(this, R.string.profile_url, buddy.url)
+        findViewById<TextView>(R.id.buddyDetailEmailText).text =
+            ProfileUiFormatter.field(this, R.string.profile_email, buddy.email)
+        findViewById<TextView>(R.id.buddyDetailPhoneText).text =
+            ProfileUiFormatter.field(this, R.string.profile_phone, buddy.phone)
         val source = getString(R.string.buddy_added_from, ProfileUiFormatter.sourceLabel(this, buddy.source))
         findViewById<TextView>(R.id.buddyDetailSourceText).text =
             "$source\n${ProfileUiFormatter.addedAtLabel(this, buddy.addedAt)}"

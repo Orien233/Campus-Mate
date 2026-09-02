@@ -4,16 +4,15 @@ import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.provider.BaseColumns
-import com.example.campusmate.app.AppConfig
 import com.example.campusmate.data.db.CampusMateContract
 import com.example.campusmate.data.model.StudyBuddy
 import com.example.campusmate.data.model.UserProfile
+import com.example.campusmate.domain.profile.PublicProfileJsonCodec
 import com.example.campusmate.util.DateTimeUtils
 import com.example.campusmate.util.DbUtils.getBooleanFlag
 import com.example.campusmate.util.DbUtils.getNullableString
 import com.example.campusmate.util.DbUtils.getRequiredLong
 import com.example.campusmate.util.DbUtils.getRequiredString
-import org.json.JSONObject
 
 /** Repository for the local study-card profile and its public JSON payload. */
 class UserProfileRepository(context: Context) {
@@ -51,48 +50,11 @@ class UserProfileRepository(context: Context) {
 
     fun buildPublicProfileJson(): String {
         val profile = getProfile() ?: throw IllegalStateException("Profile is empty.")
-        validateProfile(profile)
-        val json = JSONObject()
-            .put("app", AppConfig.APP_NAME)
-            .put("version", PUBLIC_PROFILE_VERSION)
-            .put("nickname", profile.nickname.trim())
-        json.putIfNotBlank("school", profile.school)
-        json.putIfNotBlank("major", profile.major)
-        json.putIfNotBlank("grade", profile.grade)
-        json.putIfNotBlank("bio", profile.bio)
-        json.putIfNotBlank("github", profile.github)
-        if (profile.showEmail) {
-            json.putIfNotBlank("email", profile.email)
-        }
-        if (profile.showPhone) {
-            json.putIfNotBlank("phone", profile.phone)
-        }
-        return json.toString()
+        return PublicProfileJsonCodec.build(profile)
     }
 
     fun parsePublicProfileJson(json: String, source: Int = StudyBuddy.SOURCE_QR): StudyBuddy {
-        val payload = JSONObject(json)
-        val app = payload.optString("app")
-        if (app != AppConfig.APP_NAME) {
-            throw IllegalArgumentException("Unsupported profile app: $app")
-        }
-        val version = payload.optInt("version", -1)
-        if (version != PUBLIC_PROFILE_VERSION) {
-            throw IllegalArgumentException("Unsupported profile version: $version")
-        }
-        val nickname = payload.optString("nickname").trim()
-        require(nickname.isNotBlank()) { "Profile nickname is required." }
-        return StudyBuddy(
-            nickname = nickname,
-            school = payload.optNullableString("school"),
-            major = payload.optNullableString("major"),
-            grade = payload.optNullableString("grade"),
-            bio = payload.optNullableString("bio"),
-            github = payload.optNullableString("github"),
-            email = payload.optNullableString("email"),
-            phone = payload.optNullableString("phone"),
-            source = source
-        )
+        return PublicProfileJsonCodec.parse(json, source)
     }
 
     private fun queryProfiles(sortOrder: String? = null): List<UserProfile> {
@@ -108,7 +70,7 @@ class UserProfileRepository(context: Context) {
                         grade = cursor.getNullableString(CampusMateContract.UserProfile.COLUMN_GRADE),
                         bio = cursor.getNullableString(CampusMateContract.UserProfile.COLUMN_BIO),
                         avatarUri = cursor.getNullableString(CampusMateContract.UserProfile.COLUMN_AVATAR_URI),
-                        github = cursor.getNullableString(CampusMateContract.UserProfile.COLUMN_GITHUB),
+                        url = cursor.getNullableString(CampusMateContract.UserProfile.COLUMN_URL),
                         email = cursor.getNullableString(CampusMateContract.UserProfile.COLUMN_EMAIL),
                         phone = cursor.getNullableString(CampusMateContract.UserProfile.COLUMN_PHONE),
                         showEmail = cursor.getBooleanFlag(CampusMateContract.UserProfile.COLUMN_SHOW_EMAIL),
@@ -130,7 +92,7 @@ class UserProfileRepository(context: Context) {
             put(CampusMateContract.UserProfile.COLUMN_GRADE, grade?.trimToNull())
             put(CampusMateContract.UserProfile.COLUMN_BIO, bio?.trimToNull())
             put(CampusMateContract.UserProfile.COLUMN_AVATAR_URI, avatarUri?.trimToNull())
-            put(CampusMateContract.UserProfile.COLUMN_GITHUB, github?.trimToNull())
+            put(CampusMateContract.UserProfile.COLUMN_URL, url?.trimToNull())
             put(CampusMateContract.UserProfile.COLUMN_EMAIL, email?.trimToNull())
             put(CampusMateContract.UserProfile.COLUMN_PHONE, phone?.trimToNull())
             put(CampusMateContract.UserProfile.COLUMN_SHOW_EMAIL, if (showEmail) 1 else 0)
@@ -144,19 +106,9 @@ class UserProfileRepository(context: Context) {
         require(profile.nickname.isNotBlank()) { "Profile nickname cannot be blank." }
     }
 
-    private fun JSONObject.putIfNotBlank(name: String, value: String?) {
-        val trimmed = value?.trimToNull() ?: return
-        put(name, trimmed)
-    }
-
-    private fun JSONObject.optNullableString(name: String): String? {
-        if (!has(name) || isNull(name)) return null
-        return optString(name).trimToNull()
-    }
-
     private fun String.trimToNull(): String? = trim().takeIf { it.isNotEmpty() }
 
     companion object {
-        const val PUBLIC_PROFILE_VERSION = 1
+        const val PUBLIC_PROFILE_VERSION = PublicProfileJsonCodec.PUBLIC_PROFILE_VERSION
     }
 }

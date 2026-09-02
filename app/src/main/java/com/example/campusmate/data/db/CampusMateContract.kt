@@ -163,7 +163,7 @@ object CampusMateContract {
         const val COLUMN_GRADE = "grade"
         const val COLUMN_BIO = "bio"
         const val COLUMN_AVATAR_URI = "avatar_uri"
-        const val COLUMN_GITHUB = "github"
+        const val COLUMN_URL = "url"
         const val COLUMN_EMAIL = "email"
         const val COLUMN_PHONE = "phone"
         const val COLUMN_SHOW_EMAIL = "show_email"
@@ -185,7 +185,7 @@ object CampusMateContract {
         const val COLUMN_MAJOR = "major"
         const val COLUMN_GRADE = "grade"
         const val COLUMN_BIO = "bio"
-        const val COLUMN_GITHUB = "github"
+        const val COLUMN_URL = "url"
         const val COLUMN_EMAIL = "email"
         const val COLUMN_PHONE = "phone"
         const val COLUMN_SOURCE = "source"
@@ -193,8 +193,8 @@ object CampusMateContract {
         const val COLUMN_NOTE = "note"
 
         const val SOURCE_QR = 0
-        const val SOURCE_LEGACY_REMOVED = 1
-        const val SOURCE_MANUAL = 2
+        const val SOURCE_MANUAL = 1
+        const val SOURCE_AI_TEACHER = 2
 
         fun buildItemUri(id: Long): Uri = CONTENT_URI.buildUpon().appendPath(id.toString()).build()
     }

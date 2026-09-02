@@ -5,7 +5,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.provider.BaseColumns
 
-/** Owns local SQLite schema creation and versioned upgrades. */
+/** Creates the current test-build schema. Historical databases are not supported. */
 class CampusMateDbHelper(context: Context) :
     SQLiteOpenHelper(context.applicationContext, DATABASE_NAME, null, DATABASE_VERSION) {
 
@@ -25,7 +25,7 @@ class CampusMateDbHelper(context: Context) :
         db.execSQL(SQL_INDEX_TASKS_COURSE)
         db.execSQL(SQL_INDEX_TASKS_DUE)
         db.execSQL(SQL_INDEX_RECORDS_DATE)
-        db.execSQL(SQL_INDEX_BUDDIES_GITHUB)
+        db.execSQL(SQL_INDEX_BUDDIES_URL)
         db.execSQL(SQL_INDEX_BUDDIES_EMAIL)
         db.execSQL(SQL_INDEX_WEATHER_CITY)
         db.execSQL(SQL_INDEX_PLANS_DATE)
@@ -35,27 +35,8 @@ class CampusMateDbHelper(context: Context) :
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        if (oldVersion < 2) {
-            db.execSQL(SQL_CREATE_USER_PROFILE)
-            db.execSQL(SQL_CREATE_STUDY_BUDDIES)
-            db.execSQL(SQL_INDEX_BUDDIES_GITHUB)
-            db.execSQL(SQL_INDEX_BUDDIES_EMAIL)
-        }
-        if (oldVersion < 3) {
-            db.execSQL(SQL_CREATE_WEATHER_CACHE)
-            db.execSQL(SQL_INDEX_WEATHER_CITY)
-        }
-        if (oldVersion < 5) {
-            db.execSQL(SQL_CREATE_STUDY_PLANS)
-            db.execSQL(SQL_CREATE_TASK_ATTACHMENTS)
-            db.execSQL(SQL_INDEX_PLANS_DATE)
-            db.execSQL(SQL_INDEX_PLANS_STATUS)
-            db.execSQL(SQL_INDEX_ATTACHMENTS_TASK)
-        }
-        if (oldVersion < 6) {
-            db.execSQL(SQL_CREATE_AI_MEMORIES)
-            db.execSQL(SQL_INDEX_AI_MEMORIES_ACTIVE)
-        }
+        // SQLiteOpenHelper requires this callback; never migrate or rebuild old data.
+        error("This test build requires a fresh database. Reinstall or clear app data before use.")
     }
 
     companion object {
@@ -153,7 +134,7 @@ class CampusMateDbHelper(context: Context) :
                 grade TEXT,
                 bio TEXT,
                 avatar_uri TEXT,
-                github TEXT,
+                url TEXT,
                 email TEXT,
                 phone TEXT,
                 show_email INTEGER DEFAULT 0,
@@ -171,7 +152,7 @@ class CampusMateDbHelper(context: Context) :
                 major TEXT,
                 grade TEXT,
                 bio TEXT,
-                github TEXT,
+                url TEXT,
                 email TEXT,
                 phone TEXT,
                 source INTEGER,
@@ -243,8 +224,8 @@ class CampusMateDbHelper(context: Context) :
             "CREATE INDEX idx_tasks_due ON study_tasks(due_at, status, is_deleted)"
         private const val SQL_INDEX_RECORDS_DATE =
             "CREATE INDEX idx_records_date ON study_records(record_date)"
-        private const val SQL_INDEX_BUDDIES_GITHUB =
-            "CREATE INDEX IF NOT EXISTS idx_buddies_github ON study_buddies(github)"
+        private const val SQL_INDEX_BUDDIES_URL =
+            "CREATE INDEX IF NOT EXISTS idx_buddies_url ON study_buddies(url)"
         private const val SQL_INDEX_BUDDIES_EMAIL =
             "CREATE INDEX IF NOT EXISTS idx_buddies_email ON study_buddies(email)"
         private const val SQL_INDEX_WEATHER_CITY =

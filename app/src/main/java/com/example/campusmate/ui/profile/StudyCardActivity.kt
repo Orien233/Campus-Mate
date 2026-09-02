@@ -77,13 +77,17 @@ class StudyCardActivity : AppCompatActivity() {
         return buildString {
             append(getString(R.string.profile_public_scope_body))
             append("\n\n")
-            append("昵称：").append(profile.nickname)
-            append("\n学校：").append(ProfileUiFormatter.optional(profile.school))
-            append("\n专业：").append(ProfileUiFormatter.optional(profile.major))
-            append("\n年级：").append(ProfileUiFormatter.optional(profile.grade))
-            append("\nGitHub：").append(ProfileUiFormatter.optional(profile.github))
-            append("\n邮箱：").append(if (profile.showEmail) ProfileUiFormatter.optional(profile.email) else getString(R.string.profile_public_contact_hidden))
-            append("\n手机号：").append(if (profile.showPhone) ProfileUiFormatter.optional(profile.phone) else getString(R.string.profile_public_contact_hidden))
+            append(listOf(
+                ProfileUiFormatter.field(this@StudyCardActivity, R.string.profile_nickname, profile.nickname),
+                ProfileUiFormatter.field(this@StudyCardActivity, R.string.profile_school, profile.school),
+                ProfileUiFormatter.field(this@StudyCardActivity, R.string.profile_major, profile.major),
+                ProfileUiFormatter.field(this@StudyCardActivity, R.string.profile_grade, profile.grade),
+                ProfileUiFormatter.field(this@StudyCardActivity, R.string.profile_url, profile.url),
+                ProfileUiFormatter.field(this@StudyCardActivity, R.string.profile_email,
+                    if (profile.showEmail) profile.email else getString(R.string.profile_public_contact_hidden)),
+                ProfileUiFormatter.field(this@StudyCardActivity, R.string.profile_phone,
+                    if (profile.showPhone) profile.phone else getString(R.string.profile_public_contact_hidden))
+            ).joinToString("\n"))
         }
     }
 
