@@ -76,7 +76,7 @@ PR 描述至少包含：
 ## 已知限制 / 未验证项
 ```
 
-涉及数据库表或字段时，要说明 `CampusMateContract`、`CampusMateDbHelper`、`CampusMateProvider`、model、repository 和迁移逻辑是否同步。涉及权限、Activity、Service、Receiver、Provider、通知或文件访问能力时，要说明 `AndroidManifest.xml` 是否同步。
+涉及数据库表或字段时，要说明 `CampusMateContract`、`CampusMateDbHelper`、`CampusMateProvider`、model、repository 和新建 schema 测试是否同步。当前测试版只支持全新 schema，数据库版本保持 6，完整 `onCreate` 创建 11 张业务表及索引；历史迁移 SQL 和对应测试已删除，必需的 `onUpgrade` 仅拒绝升级，不迁移、不删库重建。旧安装（含旧结构但同为版本 6）须用户自行卸载重装或清除应用数据，不保留旧数据；本轮不实际清理设备。涉及权限、Activity、Service、Receiver、Provider、通知或文件访问能力时，要说明 `AndroidManifest.xml` 是否同步。
 
 ## 5. 高冲突文件清单
 
@@ -120,7 +120,9 @@ PR 描述至少包含：
 
 ### 学习名片 / 二维码
 
-主要文件范围：`ui/profile`、`ui/buddy`、`UserProfileRepository`、`StudyBuddyRepository`。二维码使用公开 JSON，保存学习伙伴前必须预览确认。NFC 名片交换入口已移除，不要重新引入。
+主要文件范围：`ui/profile`、`ui/buddy`、`domain/ai/teacher`、`UserProfileRepository`、`StudyBuddyRepository`。二维码使用版本 2 的公开 JSON 和通用 `url` 字段，联系人保存前必须预览确认。教师查询默认关闭，须用户确认数据范围、Bing/所选模型和费用后保存设置；仅新增课程成功后触发，原始搜索和模型响应不得落盘。当前 URL 新结构只支持全新安装；旧安装由用户自行重装或清除应用数据，不提供历史升级。
+
+教师查询退出/旋转取消后不得发起后续请求，页面重建不自动重复付费请求；已发出的同步 HTTP 只能尽力中断，不能承诺撤回或免计费。同名同单位不足以认定重复，必须核对姓名并匹配邮箱，或 URL、单位和院系；PR 应说明取消及同名误匹配的验证情况。
 
 ### 天气
 
@@ -156,6 +158,7 @@ PR 描述至少包含：
 - WebView 导入真实教务系统页面。
 - WebView 导入退出后再次进入需重新登录，确认 Cookie/会话未持久化。
 - 课表导入 AI/本地切换：无 API Key 和 LLM 失败时均能回退本地解析，并进入预览确认。
+- 新建 schema 的表、字段、索引及 `FreshDatabaseSchemaInstrumentedTest`；不再要求历史升级验证，不实际清理设备数据。
 
 无法真机验证时，PR 里必须明确写“未验证”和原因。
 

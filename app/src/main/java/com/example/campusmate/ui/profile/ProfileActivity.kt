@@ -92,16 +92,13 @@ class ProfileActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.profileSchoolText).text =
             ProfileUiFormatter.schoolLine(profile.school, profile.major, profile.grade)
         findViewById<TextView>(R.id.profileBioText).text = ProfileUiFormatter.optional(profile.bio)
-        findViewById<TextView>(R.id.profileContactText).text = buildString {
-            append("GitHub：")
-            append(ProfileUiFormatter.optional(profile.github))
-            append('\n')
-            append("邮箱：")
-            append(if (profile.showEmail) ProfileUiFormatter.optional(profile.email) else getString(R.string.profile_public_contact_hidden))
-            append('\n')
-            append("手机号：")
-            append(if (profile.showPhone) ProfileUiFormatter.optional(profile.phone) else getString(R.string.profile_public_contact_hidden))
-        }
+        findViewById<TextView>(R.id.profileContactText).text = listOf(
+            ProfileUiFormatter.field(this, R.string.profile_url, profile.url),
+            ProfileUiFormatter.field(this, R.string.profile_email,
+                if (profile.showEmail) profile.email else getString(R.string.profile_public_contact_hidden)),
+            ProfileUiFormatter.field(this, R.string.profile_phone,
+                if (profile.showPhone) profile.phone else getString(R.string.profile_public_contact_hidden))
+        ).joinToString("\n")
         findViewById<TextView>(R.id.profileEmptyText).visibility = View.GONE
         findViewById<MaterialButton>(R.id.editProfileButton).setText(R.string.profile_edit_action)
         findViewById<MaterialButton>(R.id.showQrButton).isEnabled = true

@@ -16,6 +16,7 @@ import com.example.campusmate.data.repository.SettingsRepository
 import com.example.campusmate.data.repository.SettingsSectionTimeSlot
 import com.example.campusmate.domain.import_.CourseDraft
 import com.example.campusmate.domain.import_.SectionTimeSlot
+import com.example.campusmate.ui.buddy.TeacherContactLookupLauncher
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.snackbar.Snackbar
@@ -154,7 +155,8 @@ class ImportPreviewActivity : AppCompatActivity() {
             return
         }
 
-        val importedCount = courseRepository.addCourses(candidates.map { it.draft.toCourse() })
+        val createdCourseIds = courseRepository.addCoursesReturningIds(candidates.map { it.draft.toCourse() })
+        val importedCount = createdCourseIds.size
         val skippedCount = draftItems.size - importedCount
         val conflictCount = draftItems.count { it.hasConflict }
         val resolvedParserLabel = displayParserLabel(parserLabel).ifBlank {
@@ -192,6 +194,7 @@ class ImportPreviewActivity : AppCompatActivity() {
         }
         Toast.makeText(this, finalMessage, Toast.LENGTH_LONG).show()
         setResult(RESULT_OK)
+        TeacherContactLookupLauncher.launchIfEnabled(this, createdCourseIds)
         finish()
     }
 

@@ -20,25 +20,29 @@ interface AiRecordChangeGateway {
 class AiRecordChangeApplier(private val gateway: AiRecordChangeGateway) {
     fun apply(changes: List<AiRecordChange>): AiRecordApplyReport {
         val failures = mutableListOf<AiRecordApplyFailure>()
+        val createdCourseIds = mutableListOf<Long>()
         var success = 0
         changes.forEach { change ->
-            val error = runCatching { applyOne(change) }.exceptionOrNull()?.message
-            if (error == null) {
+            val result = runCatching { applyOne(change) }
+            if (result.isSuccess) {
                 success += 1
+                result.getOrNull()?.let(createdCourseIds::add)
             } else {
-                failures += AiRecordApplyFailure(change.changeId, change.displayName, error)
+                failures += AiRecordApplyFailure(
+                    change.changeId, change.displayName, result.exceptionOrNull()?.message ?: "应用失败"
+                )
             }
         }
-        return AiRecordApplyReport(success, failures)
+        return AiRecordApplyReport(success, failures, createdCourseIds)
     }
 
-    private fun applyOne(change: AiRecordChange) {
+    private fun applyOne(change: AiRecordChange): Long? {
         if (change.operation == AiRecordOperation.CREATE) {
             val after = requireNotNull(change.after) { "新增内容缺失" }
             val id = gateway.create(after)
             require(id > 0L) { "新增失败" }
             if (after is AiTaskSnapshot) gateway.syncTaskReminder(after.copy(id = id))
-            return
+            return id.takeIf { after is AiCourseSnapshot }
         }
         val id = change.targetRef?.substringAfter(':')?.toLongOrNull()
             ?: error("目标引用无效")
@@ -58,6 +62,7 @@ class AiRecordChangeApplier(private val gateway: AiRecordChangeGateway) {
             }
             AiRecordOperation.CREATE -> Unit
         }
+        return null
     }
 
     private fun AiTaskSnapshot.copyForDeletedReminder() =

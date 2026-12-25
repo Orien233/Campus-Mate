@@ -7,6 +7,7 @@ import com.example.campusmate.domain.ai.command.AiRecordChangeGateway
 import com.example.campusmate.domain.ai.command.AiRecordOperation
 import com.example.campusmate.domain.ai.command.AiRecordSnapshot
 import com.example.campusmate.domain.ai.command.AiRecordType
+import com.example.campusmate.domain.ai.command.AiCourseSnapshot
 import com.example.campusmate.domain.ai.command.AiTaskSnapshot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -51,6 +52,64 @@ class AiRecordChangeApplierTest {
         assertTrue(gateway.reminderSyncs.any { it.id == 3L && it.remindAt == null })
     }
 
+    @Test
+    fun successfulCourseCreate_reportsCreatedIdOnly() {
+        val gateway = FakeGateway()
+        val course = AiCourseSnapshot(
+            id = 0L,
+            name = "算法设计",
+            teacher = "张老师",
+            classroom = null,
+            weekday = 1,
+            startSection = 1,
+            endSection = 2,
+            startWeek = 1,
+            endWeek = 16,
+            weekType = 0,
+            color = null,
+            note = null,
+            updatedAt = 0L
+        )
+        val change = AiRecordChange(
+            "course-create",
+            AiRecordType.COURSE,
+            AiRecordOperation.CREATE,
+            null,
+            null,
+            "新增算法设计",
+            null,
+            course
+        )
+
+        val report = AiRecordChangeApplier(gateway).apply(listOf(change))
+
+        assertEquals(listOf(100L), report.createdCourseIds)
+    }
+
+    @Test
+    fun failureWithoutMessage_isReportedAndDoesNotStopTheBatch() {
+        val delegate = FakeGateway()
+        val gateway = object : AiRecordChangeGateway by delegate {
+            override fun create(snapshot: AiRecordSnapshot): Long {
+                if (snapshot.displayName == "失败任务") throw IllegalStateException()
+                return delegate.create(snapshot)
+            }
+        }
+        val changes = listOf("失败任务", "成功任务").mapIndexed { index, title ->
+            AiRecordChange(
+                "create-$index", AiRecordType.TASK, AiRecordOperation.CREATE, null, null,
+                title, null, task(0, 0, title)
+            )
+        }
+
+        val report = AiRecordChangeApplier(gateway).apply(changes)
+
+        assertEquals(1, report.successCount)
+        assertEquals("应用失败", report.failures.single().reason)
+        assertTrue(report.createdCourseIds.isEmpty())
+        assertEquals(1, delegate.reminderSyncs.size)
+    }
+
     private fun updateChange(id: Long, expected: Long, after: AiTaskSnapshot) = AiRecordChange(
         "update-$id", AiRecordType.TASK, AiRecordOperation.UPDATE, "task:$id", expected,
         "修改任务", task(id, expected, "修改前"), after
@@ -70,7 +129,11 @@ class AiRecordChangeApplierTest {
 
         override fun create(snapshot: AiRecordSnapshot): Long {
             val id = nextId++
-            records[AiRecordType.TASK to id] = (snapshot as AiTaskSnapshot).copy(id = id)
+            when (snapshot) {
+                is AiTaskSnapshot -> records[AiRecordType.TASK to id] = snapshot.copy(id = id)
+                is AiCourseSnapshot -> records[AiRecordType.COURSE to id] = snapshot.copy(id = id)
+                else -> error("Unsupported test snapshot")
+            }
             return id
         }
 

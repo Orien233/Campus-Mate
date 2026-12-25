@@ -9,7 +9,7 @@ data class UserProfile(
     val grade: String? = null,
     val bio: String? = null,
     val avatarUri: String? = null,
-    val github: String? = null,
+    val url: String? = null,
     val email: String? = null,
     val phone: String? = null,
     val showEmail: Boolean = false,

@@ -7,6 +7,7 @@ data class LlmProviderConfig(
     val planGenerateEnabled: Boolean = true,
     val dashboardAdviceEnabled: Boolean = true,
     val fileAnalysisEnabled: Boolean = true,
+    val teacherLookupEnabled: Boolean = false,
     val multimodalCapability: LlmMultimodalCapability = LlmMultimodalCapability.TEXT_ONLY,
     val scheduleParseMode: LlmScheduleParseMode = LlmScheduleParseMode.LLM_FIRST_FALLBACK_LOCAL,
     val providerPresetId: String = "deepseek",

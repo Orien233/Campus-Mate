@@ -101,4 +101,8 @@ sealed class AiRecordCommandResult {
 }
 
 data class AiRecordApplyFailure(val changeId: String, val displayName: String, val reason: String) : Serializable
-data class AiRecordApplyReport(val successCount: Int, val failures: List<AiRecordApplyFailure>) : Serializable
+data class AiRecordApplyReport(
+    val successCount: Int,
+    val failures: List<AiRecordApplyFailure>,
+    val createdCourseIds: List<Long> = emptyList()
+) : Serializable

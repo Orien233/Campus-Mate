@@ -4,7 +4,7 @@
 
 CampusMate 是一个 Android 移动应用开发课程项目，定位为本地单机校园学习管理 App。项目围绕大学生的日常学习场景，提供课程管理、任务管理、任务提醒、课表导入、专注计时、学习记录、统计展示、学习计划和轻量资料交换能力。
 
-当前版本不做登录、云同步和后端服务，不提供模型服务、不内置 API Key，也不做自动数据采集。用户主动发起 AI 请求时，按用途裁剪的上下文或用户确认的文件会直接发送到其配置的服务商；长期记忆须另外开启才参与建议。请勿提供账号密码、密钥等敏感内容。当前阶段不做头像、照片资料、聊天、动态、关注、点赞、评论或社交广场；学习名片只保留文本资料、二维码公开 JSON 和本地学习伙伴列表。
+当前版本不做登录、云同步和后端服务，不提供模型服务、不内置 API Key。用户主动发起 AI 请求时，按用途裁剪的上下文或用户确认的文件会直接发送到其配置的服务商；长期记忆须另外开启才参与建议。教师公开信息查询有独立、默认关闭的开关，开启后仅在用户成功新增课程时自动搜索公开信息并请求模型整理；联系人仍需预览确认后保存。请勿提供账号密码、密钥等敏感内容。当前阶段不做头像、照片资料、聊天、动态、关注、点赞、评论或社交广场；学习名片只保留文本资料、二维码公开 JSON 和本地联系人列表。
 
 核心展示闭环：
 
@@ -29,6 +29,7 @@ CampusMate 是一个 Android 移动应用开发课程项目，定位为本地单
 - AI 优化集成基线：`novel`；各功能在独立 `feature/*` 分支实现并分批提交，流程见 `CONTRIBUTING.md`。
 - 数据库版本：`CampusMateDbHelper.DATABASE_VERSION = 6`
 - 数据库名：`campus_mate.db`
+- 当前测试版只支持全新 schema；旧安装（含旧结构但同为版本 6 的数据库）必须由用户自行卸载重装或清除应用数据，不保留旧数据。历史迁移 SQL 和对应测试已删除，必需的 `onUpgrade` 回调只明确拒绝升级，不迁移、不删库重建；本轮不实际清理设备数据。
 - `applicationId`：`com.example.campusmate`
 - `minSdk`：33
 - `targetSdk`：36
@@ -57,15 +58,16 @@ CampusMate 是一个 Android 移动应用开发课程项目，定位为本地单
 | 前台服务 | 已完成 | `FocusService` 使用前台通知展示计时状态，并负责 FocusSession 和 StudyRecord 写入。 |
 | 学习记录 | 已完成 | 专注完成后写入 `focus_sessions` 和 `study_records`。 |
 | 热力图统计 | 已完成 | `StatisticsFragment` 展示今日/本周学习、连续学习、任务完成情况和最近学习热力图。 |
-| 设置页 | 已完成 | 底部导航先进入 AI 设置、功能与权限设置、学习伙伴三个分区；功能页包含学习目标、计划生成时间范围、提醒、沉浸、天气、权限、演示数据和清空数据；AI 页保留独立能力开关，并由用户明确声明当前模型仅文本、支持图片或支持图片与 PDF。 |
+| 设置页 | 已完成 / 本轮变更待验证 | 底部导航先进入 AI 设置、功能与权限设置、联系人三个分区；功能页包含学习目标、计划生成时间范围、提醒、沉浸、天气、权限、演示数据和清空数据；AI 页保留独立能力开关（教师查询默认关闭），并由用户明确声明当前模型仅文本、支持图片或支持图片与 PDF。 |
 | 学习计划 | 已完成 | `PlanListFragment` 支持今日/本周规则生成、AI 今日/本周预览确认、手动添加，完成状态切换、删除和详情页；生成上下文会参考课程、任务、天气、学习记录、已有计划和每日目标；普通任务避开课程时间，课程学习类计划可安排在对应课程时间。 |
 | 任务图片附件 | 基础完成 | 新增/编辑任务页可先选择图片附件，保存任务后写入 `task_attachments`；详情页可继续添加、打开和删除；未接入拍照、裁剪或内置大图预览。 |
-| 学习名片 | 已完成 | 本地编辑文本资料，保存到 `user_profile`，不需要登录。 |
-| 二维码 | 已完成 | `StudyCardActivity` 生成公开 JSON 二维码；`ScanQrActivity` 扫码后先预览，再手动确认添加。 |
-| 学习伙伴 | 已完成 | 扫码确认后写入 `study_buddies`，支持列表、详情和删除；NFC 名片交换入口已移除。 |
+| 学习名片 | 基础完成 / 本轮变更待验证 | 本地编辑姓名、单位、院系、身份、简介、URL、邮箱、电话等文本资料，保存到 `user_profile`，不需要登录。 |
+| 二维码 | 基础完成 / 本轮变更待验证 | `StudyCardActivity` 生成版本 2 的公开 JSON 二维码，通用链接字段为 `url`；`ScanQrActivity` 扫码后先预览，再手动确认添加，不兼容旧版本名片。 |
+| 联系人 | 基础完成 / 本轮变更待验证 | 扫码或教师候选确认后写入 `study_buddies`，支持列表、详情、重复提示和删除；资料使用通用标签。 |
+| 教师公开信息查询 | 基础完成 / 待真实调用验证 | 独立 `teacherLookupEnabled` 开关默认关闭；开启后仅在手动新增、导入确认或 AI 文字新增课程成功后触发。通过 HTTPS Bing RSS 搜索公开证据，再由用户配置的 LLM 整理候选；本地校验后预览确认才保存联系人，失败或取消不影响已保存课程。 |
 | 天气 | 已完成 / 待真机验证 | 手动城市配置、粗略定位辅助、`wttr.in` 远程请求、30 分钟缓存和无网缓存降级；不再提供 Mock 数据，不保存经纬度。 |
 | 通知弱化 / 勿扰增强 | 实验功能 / 待真机验证 | `FocusService` 可按设置调用 `DndManager` 并启用 `NotificationFilterService` 标记；服务异常重建时会结束遗留专注会话并尝试恢复专注前的通知状态；依赖用户系统授权。 |
-| 演示数据 | 基础完成 | `DemoDataRepository` 生成课程、任务、学习计划、学习记录、学习名片、二维码伙伴和导入日志样例；附件仍需用户通过 SAF 选择真实图片。 |
+| 演示数据 | 基础完成 | `DemoDataRepository` 生成课程、任务、学习计划、学习记录、学习名片、二维码联系人和导入日志样例；附件仍需用户通过 SAF 选择真实图片。 |
 | LLM 接口基础设施 | 已完成 | 已有设置页、加密 API Key 存储、OpenAI-Compatible/Gemini Client、文本/图片/PDF 临时内联输入、连接测试、课表解析、任务网页解析预填/批量预览、学习计划生成、首页建议和文件整理；各能力使用带版本标识的 Prompt 契约、不可信输入分区、共享 JSON 提取和本地 Validator 校验；`AiContextOrchestrator` 可按用途组织最小只读上下文。 |
 | 项目展示页 / 技术点展示页 | 待实现 | 当前代码中未发现独立项目展示页。 |
 | JSON 导出 / 备份 | 待实现 | 当前未实现本地 JSON 导出/导入流程。 |
@@ -75,7 +77,8 @@ CampusMate 是一个 Android 移动应用开发课程项目，定位为本地单
 - 项目展示页 / 技术点展示页：未实现。
 - JSON 导出/备份：未实现；当前不会导出本地数据库或设置。
 - Android 系统备份：Manifest 中 `android:allowBackup="false"`；`backup_rules.xml` 和 `data_extraction_rules.xml` 也排除数据库、SharedPreferences、文件和外部文件。
-- 演示数据：当前生成课程、任务、学习计划、学习记录、学习名片、二维码伙伴和导入日志；附件仍需用户通过 SAF 选择真实图片。
+- 演示数据：当前生成课程、任务、学习计划、学习记录、学习名片、二维码联系人和导入日志；附件仍需用户通过 SAF 选择真实图片。
+- 教师查询：需用户先开启独立开关及可用的 LLM 配置；每批最多 8 位去重教师，每位最多 6 条公开搜索证据。搜索可能无结果、同名误匹配或缺少联系方式，真实网络和模型效果待验证。仅发送教师名、课程名、可选单位提示和公开证据，不读取教务登录态；不在浏览、编辑课程或演示数据写入时自动搜索。
 - WebView 教务系统导入：默认入口为 `https://mis.bjtu.edu.cn/`，只提供用户手动登录并提取当前页面 HTML 的基础流程；不保存账号密码、Cookie，不绕过验证码；进入、重新打开和退出导入页时会尽力清理 Cookie、WebStorage、缓存、历史、表单和 HTTP Auth 数据；不同学校页面结构需要现场验证。
 - NotificationListenerService：服务已声明，但通知访问权限必须由用户在系统设置中授权；设置页提供权限状态和系统授权入口，过滤效果需真机验证。
 - 勿扰模式：需要用户授予通知策略访问权限；未授权时不应影响普通专注计时。
@@ -141,14 +144,17 @@ app/src/main/java/com/example/campusmate
 ├── domain
 │   ├── ai
 │   │   ├── advice
+│   │   ├── command
 │   │   ├── context
 │   │   ├── file
-│   │   └── memory
+│   │   ├── memory
+│   │   └── teacher
 │   ├── focus
 │   ├── import_
 │   ├── llm
 │   ├── notification
 │   ├── plan
+│   ├── profile
 │   ├── reminder
 │   ├── statistics
 │   └── weather
@@ -192,10 +198,10 @@ app/src/androidTest/java/com/example/campusmate
 - `app` 层：`Application`、`AppConfig`、`FeatureFlags`，保存应用级常量和功能开关占位。
 - `ui` 层：Activity、Fragment、Adapter，负责界面展示、用户输入、页面跳转、系统入口调用和权限请求入口；不直接操作 `SQLiteDatabase`，Repository 查询和写入在生命周期协程的 `Dispatchers.IO` 中执行，再回到主线程更新界面。
 - `domain` 层：业务规则、HTML 解析、传感器、提醒调度、计划生成、天气、通知弱化、LLM 请求构造等逻辑。
-- `data/model` 层：课程、任务、专注、学习记录、计划、附件、名片、伙伴、LLM 配置等数据对象。
+- `data/model` 层：课程、任务、专注、学习记录、计划、附件、名片、联系人、LLM 配置等数据对象。
 - `data/repository` 层：封装 `ContentResolver`、SharedPreferences 或加密存储访问；UI 不直接访问 SQLite。
 - `data/provider` 层：`CampusMateProvider`，统一 ContentProvider 边界，Manifest 中 `android:exported="false"`。
-- `data/db` 层：`CampusMateContract`、`CampusMateDbHelper`，负责表结构、字段常量、Uri、数据库版本和升级迁移。
+- `data/db` 层：`CampusMateContract`、`CampusMateDbHelper`，负责表结构、字段常量、Uri、数据库版本和新建数据库；不提供历史迁移，`onUpgrade` 仅拒绝旧库升级。
 - `util` 层：日期时间、Cursor 读取、通知渠道、权限检查、系统栏适配等通用工具。
 
 ## 7. 功能逻辑闭环与文件关系
@@ -333,7 +339,7 @@ TaskDetailActivity
 - 打开附件使用外部 `ACTION_VIEW`，没有内置图片大图预览。
 - 当前不做头像、照片资料、拍照、裁剪或复杂文件管理。
 
-### G. 学习名片 / 二维码 / 学习伙伴闭环
+### G. 学习名片 / 二维码 / 联系人闭环
 
 ```text
 EditProfileActivity
@@ -347,12 +353,33 @@ EditProfileActivity
   -> study_buddies 表
 ```
 
-- `EditProfileActivity`：编辑昵称、学校、专业、年级、简介、GitHub、邮箱、手机号和公开开关。
-- `UserProfileRepository.buildPublicProfileJson()`：生成公开 JSON；邮箱/手机号只有用户打开公开开关才进入 JSON。
+- `EditProfileActivity`：编辑姓名、单位、院系、身份、简介、URL、邮箱、电话和公开开关。内部 `nickname`、`school`、`major`、`grade` 字段分别承载姓名、单位、院系和身份，链接统一使用 `url`。
+- `UserProfileRepository.buildPublicProfileJson()`：生成版本 2 的公开 JSON；邮箱/电话只有用户打开公开开关才进入 JSON。扫码只接受当前版本，不保留旧链接字段兼容。
 - `StudyCardActivity`：用 ZXing 生成二维码并显示公开 JSON。
 - `ScanQrActivity`：扫码后解析为 `StudyBuddy`，先展示预览，用户确认后保存。
-- `StudyBuddyRepository`：写入 `study_buddies`；来源 `0=QR`、`1=历史保留值`、`2=手动预留`。
+- `StudyBuddyRepository`：写入 `study_buddies`；来源 `0=二维码`、`1=手动`、`2=AI 教师`，不保留历史来源占位。
 - 当前不做头像、聊天、关注、动态或社交广场。
+
+教师联系人补充闭环：
+
+```text
+用户成功新增课程（手动 / 导入确认 / AI 文字新增）
+  -> teacherLookupEnabled（默认关闭）及 LLM 可用性检查
+  -> TeacherContactPreviewActivity
+  -> TeacherLookupLaunchPolicy（最多 8 位去重教师）
+  -> BingRssTeacherPublicSearchSource（HTTPS，每位最多 6 条公开证据）
+  -> TeacherContactDiscoveryService / 用户配置的 LLM
+  -> LlmTeacherContactValidator
+  -> 用户核对公开证据并确认
+  -> StudyBuddyRepository / study_buddies
+```
+
+- 查询仅在课程保存成功后启动；编辑、删除、取消新增或演示数据创建不触发。搜索、模型失败、候选取消或联系人保存失败都不能撤销或阻断课程保存。
+- 查询输入限于教师姓名、课程名及可选单位提示；不使用教务账号、密码、Cookie，不抓取登录后页面或通讯录。
+- `campusmate.teacher.contact@v1` 将公开搜索结果作为不可信证据；本地复验 URL、精确证据引用、教师姓名、邮箱和电话，不能将模型输出当作已核实身份或直接执行动作。
+- 原始搜索结果、Prompt 和模型原始响应仅用于本次内存处理，不持久化；仅用户确认的联系人字段、简短来源及关联课程说明进入数据库。可能存在同名教师，保存前仍需人工核对。
+- 教师候选不再仅凭同名同单位判为重复；保存时先核对姓名，再要求邮箱一致，或 URL、单位和院系共同一致。URL 与身份信息仍须结合公开证据核对，不能把共享页面或同名误认为同一人。
+- 开启教师查询时会再次说明 Bing、所选模型、发送字段和可能费用，点击允许后还需保存设置。退出或旋转取消当前流程后，不再发起后续搜索/模型请求；页面重建不自动重复请求，用户可主动重试。已发出的同步 HTTP 请求只能尽力中断，不能保证从服务商撤回或免于计费。
 
 ### H. 天气闭环
 
@@ -407,10 +434,10 @@ SettingsFragment
   -> Dashboard / 任务 / 统计可展示
 ```
 
-- 清空范围：课程、任务、学习计划、任务附件、专注记录、学习统计、导入日志、学习名片、学习伙伴、天气缓存和 AI 记忆；首页建议缓存也同步清理。
+- 清空范围：课程、任务、学习计划、任务附件、专注记录、学习统计、导入日志、学习名片、联系人、天气缓存和 AI 记忆；首页建议缓存也同步清理。
 - 清空和重新生成演示数据都会先取消已调度任务提醒。
 - 清空本地数据不可撤销。
-- 当前演示数据覆盖课程、任务、学习计划、学习记录、热力图、学习名片、二维码伙伴和导入日志；图片附件仍需通过 SAF 选择真实文件。
+- 当前演示数据覆盖课程、任务、学习计划、学习记录、热力图、学习名片、二维码联系人和导入日志；图片附件仍需通过 SAF 选择真实文件。
 
 ### K. LLM 接口闭环
 
@@ -450,7 +477,7 @@ SettingsFragment
 
 ## 8. 数据库设计说明
 
-数据库版本以 `CampusMateDbHelper.DATABASE_VERSION` 为准，当前为 6。v5→v6 仅新增 `ai_memories` 表与检索/到期索引，不删除或重建已有表。LLM 设置、记忆使用开关和首页已校验建议缓存使用 SharedPreferences；文字指令和文件分析都不新增持久化表或请求缓存。
+数据库版本以 `CampusMateDbHelper.DATABASE_VERSION` 为准，当前保持 6；完整 `onCreate` 创建以下 11 张业务表及索引。当前测试版只支持全新 schema，联系人链接统一为 `url`，不提供旧结构兼容；旧安装（包括旧结构但同为版本 6 的数据库）必须由用户自行卸载重装或清除应用数据，不保留旧数据。历史迁移 SQL 分支及对应测试已删除；`SQLiteOpenHelper` 必需的 `onUpgrade` 回调只抛出明确的不支持升级提示，不执行迁移 SQL，不删库重建，也不实际清理设备数据。LLM 设置、教师查询开关、记忆使用开关和首页已校验建议缓存使用 SharedPreferences；文字指令、文件分析和教师查询都不新增持久化请求表或缓存。
 
 | 表 | 作用 | 关键字段 | 读写 Repository | 关系 |
 | --- | --- | --- | --- | --- |
@@ -459,8 +486,8 @@ SettingsFragment
 | `focus_sessions` | 一次专注计时会话 | `task_id`、`course_id`、`planned_duration_sec`、`actual_duration_sec`、`start_at`、`end_at`、`status`、`pause_count`、`interrupt_count` | `FocusRepository` | 完成后通常生成一条 `study_records`。 |
 | `study_records` | 学习记录和统计来源 | `task_id`、`course_id`、`focus_session_id`、`title`、`duration_sec`、`record_date`、`source`、`note` | `StudyRecordRepository` | 供 `StatisticsFragment` 和热力图聚合。 |
 | `import_logs` | 课表导入记录 | `source_type`、`imported_count`、`skipped_count`、`conflict_count`、`created_at`、`message` | `ImportLogRepository` | 记录导入行为，不直接外键关联课程。 |
-| `user_profile` | 本机学习名片 | `nickname`、`school`、`major`、`grade`、`bio`、`avatar_uri`、`github`、`email`、`phone`、`show_email`、`show_phone` | `UserProfileRepository` | 用于生成公开 JSON，不上传云端。 |
-| `study_buddies` | 二维码确认添加的学习伙伴 | `nickname`、`school`、`major`、`grade`、`bio`、`github`、`email`、`phone`、`source`、`added_at`、`note` | `StudyBuddyRepository` | `source=0` 二维码，`source=1` 历史保留值，`source=2` 手动预留。 |
+| `user_profile` | 本机学习名片 | `nickname`、`school`、`major`、`grade`、`bio`、`avatar_uri`、`url`、`email`、`phone`、`show_email`、`show_phone` | `UserProfileRepository` | 用于生成版本 2 的公开 JSON，不上传云端。 |
+| `study_buddies` | 用户确认添加的联系人 | `nickname`、`school`、`major`、`grade`、`bio`、`url`、`email`、`phone`、`source`、`added_at`、`note` | `StudyBuddyRepository` | `source=0` 二维码，`source=1` 手动，`source=2` AI 教师；`note` 可保存简短来源说明，不保存原始搜索或模型响应。 |
 | `weather_cache` | 天气缓存 | `city`、`weather_text`、`temperature`、`humidity`、`wind`、`source`、`raw_json`、`updated_at` | `WeatherRepository` | Dashboard 天气卡片读取；只缓存城市天气，不保存经纬度。 |
 | `study_plans` | 学习计划 | `title`、`plan_date`、`planned_minutes`、`actual_minutes`、`start_time`、`end_time`、`type`、`status`、`source_type` | `StudyPlanRepository` | 由本地规则生成器、AI 预览确认或手动添加写入，供计划列表和详情展示。 |
 | `task_attachments` | 任务图片附件 Uri | `task_id`、`uri`、`mime_type`、`title`、`created_at` | `TaskAttachmentRepository` | 按 `task_id` 关联任务详情页。 |
@@ -481,7 +508,7 @@ Manifest 当前声明：
 | `SCHEDULE_EXACT_ALARM` | 尽量准时触发任务提醒 | 不可用时 `AlarmReminderScheduler` 降级到 `setWindow`。 |
 | `CAMERA` | 二维码扫描 | 运行时授权；拒绝后扫码不可用，二维码生成仍可用。 |
 | `ACCESS_NOTIFICATION_POLICY` | 专注时可按用户授权切换勿扰模式 | 需要用户在系统通知策略访问页授权；未授权不影响普通专注计时。 |
-| `INTERNET` | 远程天气、WebView 导入、LLM 连接测试和 AI 请求 | 无网络时天气可回退缓存；LLM 测试失败不影响本地功能。 |
+| `INTERNET` | 远程天气、WebView 导入、教师公开信息搜索、LLM 连接测试和 AI 请求 | 无网络时天气可回退缓存；教师查询或 LLM 失败不影响已保存课程和其他本地功能。 |
 | `ACCESS_COARSE_LOCATION` | 根据粗略位置辅助判断天气城市 | 运行时授权；拒绝后继续使用手动城市和天气缓存。 |
 | `android.hardware.camera required=false` | 相机硬件声明 | 没有相机时扫码不可用。 |
 
@@ -491,9 +518,11 @@ Manifest 当前未声明相册读取权限。图片附件和 AI 文件整理都�
 
 ## 10. 运行方式与测试方式
 
-本轮 AI 优化只做本地编译、JVM 单元测试、lint 和 AndroidTest 源码编译；不启动模拟器，不运行 `connectedAndroidTest`、SAF 或真实模型请求。自然语言指令已补充候选筛选、Prompt、校验、冲突、部分失败和提醒联动 JVM 测试；设备交互与真实模型效果仍未验证。
+本轮联系人、教师查询及新建数据库变更已通过离线 `:app:assembleDebug`、`:app:testDebugUnitTest`、`:app:lintDebug` 和 `:app:compileDebugAndroidTestKotlin`。当前没有 Android 设备，不启动模拟器，不运行 `connectedAndroidTest`、SAF 或真实模型请求；设备交互、公开搜索效果及真实模型效果未验证。
 
-新增 RAG 覆盖包括 `AiMemoryDraftValidatorTest`、`AiMemoryRetentionPolicyTest`、`AiMemoryRetrieverTest`、`LearningGrowthSummaryBuilderTest`、`AiMemoryContextIntegrationTest`、`LlmPlanPromptFactoryTest`，以及未执行的 `AiMemoryMigrationInstrumentedTest` / `AiMemoryRepositoryInstrumentedTest`。
+JVM 测试共 199 项，失败、错误和跳过均为 0；包含教师搜索/证据、取消与去重、URL 二维码公开开关，以及课程新增 ID 和批量部分失败回归。lint 无错误，仍有 211 条 warning；通过编译不代表已验证真实设备或模型效果。
+
+新增 RAG 覆盖包括 `AiMemoryDraftValidatorTest`、`AiMemoryRetentionPolicyTest`、`AiMemoryRetrieverTest`、`LearningGrowthSummaryBuilderTest`、`AiMemoryContextIntegrationTest`、`LlmPlanPromptFactoryTest`，以及未执行的 `AiMemoryRepositoryInstrumentedTest`。`FreshDatabaseSchemaInstrumentedTest` 只检查新建内存数据库的版本 6、11 张业务表、联系人 `url` 字段与索引、记忆表结构/索引及默认值，不接触已安装应用数据库；不再维护历史升级测试。
 
 Android Studio：
 
@@ -533,7 +562,10 @@ app/build/outputs/apk/debug/app-debug.apk
 - 课表导入 AI/本地切换：无 API Key 时回退本地解析，LLM 失败时提示原因并可进入本地解析，最终都必须进入预览页。
 - 首页 AI 建议：使用真实自备 API Key 验证成功/失败/缓存状态、设置开关，以及请求期间天气或任务变化时旧结果不落盘。
 - AI 内容整理：使用真实模型验证中文自然语言的增改、状态、删除解析，键盘发送、统一勾选预览、删除二次确认、冲突默认不选和并发修改失败明细；同时验证 DocumentsUI/不同 SAF 提供商、文本/图片/PDF 上限与分板块预览。当前没有 Android 设备，尚未执行这些验证。
-- AI 记忆：验证管理页新增/编辑、保存期间旋转、全局开关、单条启停/置顶/到期、清理确认、成长路径展示和数据库 v5→v6 升级；当前没有 Android 设备，尚未执行这些验证。
+- AI 记忆：验证管理页新增/编辑、保存期间旋转、全局开关、单条启停/置顶/到期、清理确认和成长路径展示；当前没有 Android 设备，尚未执行这些验证。
+- 联系人：验证通用字段和 URL 保存、版本 2 二维码生成/扫码确认、重复提示和删除；旧版本名片应拒绝导入。
+- 教师查询：验证默认关闭、二次授权、开启后手动/导入/AI 文字新增成功才触发、最多 8 位教师和每位 6 条证据、失败不影响课程、公开证据校验、候选取消/确认、邮箱或 URL 加身份核对、退出/旋转取消后不发后续请求；不运行真实模型请求，当前待验证。
+- 新建数据库：核对 11 张业务表、`url` 字段和索引，并执行 `FreshDatabaseSchemaInstrumentedTest` 的新建内存 schema 检查；旧安装由用户自行重装或清除应用数据。本轮不实际清理设备，当前因无设备未运行仪器测试；不再执行历史升级验证。
 - Android 粗略定位权限授予/拒绝、天气城市反查、远程天气有网/无网缓存降级。
 
 本 README 只说明可运行命令和验证项；是否已通过以本次实际执行结果为准。

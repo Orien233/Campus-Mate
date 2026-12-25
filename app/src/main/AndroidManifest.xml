@@ -60,6 +60,10 @@
             android:exported="false"
             android:theme="@style/Theme.CampusMate" />
         <activity
+            android:name=".ui.buddy.TeacherContactPreviewActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CampusMate" />
+        <activity
             android:name=".ui.buddy.BuddyListActivity"
             android:exported="false"
             android:theme="@style/Theme.CampusMate" />

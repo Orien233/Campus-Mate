@@ -15,9 +15,10 @@ Agent 必须以真实文件为准，不得假设不存在的模块已经完成�
 - Android Gradle Plugin 来自 `gradle/libs.versions.toml`，当前为 `9.1.1`。
 - `app/build.gradle.kts` 当前配置：`applicationId = "com.example.campusmate"`、`minSdk = 33`、`targetSdk = 36`、`compileSdk = 36`、`compileSdkMinor = 1`（即 36.1）、`versionName = "1.0"`。
 - `CampusMateDbHelper.DATABASE_NAME = "campus_mate.db"`，`DATABASE_VERSION = 6`。
+- 当前测试版只支持全新 schema；完整 `onCreate` 创建 11 张业务表及索引。历史迁移 SQL 和对应测试已删除，`SQLiteOpenHelper` 必需的 `onUpgrade` 仅明确拒绝升级，不迁移、不删库重建。旧安装（含旧结构但同为版本 6）须用户自行卸载重装或清除应用数据；Agent 不实际清理设备数据。
 - Manifest 当前声明 `POST_NOTIFICATIONS`、`FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_DATA_SYNC`、`RECEIVE_BOOT_COMPLETED`、`SCHEDULE_EXACT_ALARM`、`CAMERA`、`ACCESS_NOTIFICATION_POLICY`、`INTERNET`、`ACCESS_COARSE_LOCATION`；相机硬件为 `required=false`；`allowBackup=false`。
 - 已使用 Jsoup 做课表 HTML 解析，ZXing 做二维码生成和扫码，AndroidX Security Crypto 做 LLM API Key 加密存储。
-- 已存在模块：Dashboard、首页 AI 建议、AI 内容整理（自然语言记录指令与单文件分析）、本地 RAG 记忆管理与成长路径、课程管理、任务管理、任务提醒、任务 AI 网页解析预填、课表导入、WebView 课表导入基础页、专注计时、翻转检测、前台服务、学习记录、热力图统计、设置页、学习计划、任务图片附件、学习名片、二维码、学习伙伴、天气定位、通知弱化/勿扰增强、LLM API 设置与 Client 基础设施、LLM 课表解析和 LLM 学习计划预览确认。
+- 已存在模块：Dashboard、首页 AI 建议、AI 内容整理（自然语言记录指令与单文件分析）、本地 RAG 记忆管理与成长路径、课程管理、任务管理、任务提醒、任务 AI 网页解析预填、课表导入、WebView 课表导入基础页、专注计时、翻转检测、前台服务、学习记录、热力图统计、设置页、学习计划、任务图片附件、学习名片、二维码、联系人、教师公开信息查询、天气定位、通知弱化/勿扰增强、LLM API 设置与 Client 基础设施、LLM 课表解析和 LLM 学习计划预览确认。
 - 待实现或待增强模块：RAG 语义检索增强、项目展示页/技术点展示页、JSON 导出/备份、完整演示数据覆盖、真实教务系统 WebView 适配增强、学习计划按课程/考试生成和提醒、真实 AI 调用效果验证。
 - 当前不做登录、云同步、后端服务、头像/照片资料、聊天、动态、关注、点赞、评论或社交广场。
 - LLM 当前状态：设置页、预设、加密 Key 存储、连接测试、OpenAI-Compatible/Gemini Client、文本/图片/PDF 临时输入、`LlmScheduleParseService`、`LlmTaskParseService`、`LlmPlanGenerateService`、`LlmDashboardAdviceService`、`LlmFileAnalysisService` 和 `AiRecordCommandService` 已存在；课表、任务、计划和文件保持各自预览确认流程；自然语言记录指令统一进入 `AiRecordChangePreviewActivity`，确认后由 Repository 逐项应用。
@@ -150,7 +151,17 @@ Agent 必须以真实文件为准，不得假设不存在的模块已经完成�
 - `app/src/main/java/com/example/campusmate/data/model/StudyBuddy.kt`
 - `app/src/main/AndroidManifest.xml`
 
-边界：二维码使用 `UserProfileRepository.buildPublicProfileJson()`；邮箱/手机号只有公开开关打开才进入 JSON；扫码接收后必须预览确认。NFC 名片交换入口、Manifest 声明和相关源码已移除，不要重新引入。修改后验证二维码生成、相机权限、扫码预览、重复提示、伙伴保存/删除。
+边界：二维码使用 `UserProfileRepository.buildPublicProfileJson()` 和纯 `PublicProfileJsonCodec`；公开格式为版本 2，通用链接字段为 `url`，不兼容旧版本名片。邮箱/电话只有公开开关打开才进入 JSON；扫码接收后必须预览确认。联系人来源为 0 二维码、1 手动、2 AI 教师查询。修改后验证 URL、公开开关、二维码生成/扫码、重复提示和联系人保存/删除。
+
+### 教师公开信息查询
+
+- 优先读 `domain/ai/teacher`、`TeacherContactLookupLauncher`、`TeacherContactPreviewActivity` 和对应测试。
+- `teacherLookupEnabled` 默认关闭；用户必须确认 Bing/所选模型、发送字段和费用，再保存设置。仅三条用户确认的新课程成功路径触发，编辑、浏览和演示数据不得触发。
+- 最多 8 位去重教师，每位最多 6 条公开搜索证据；只发送教师名、课程名、可选单位提示及公开结果，不读取任务、天气、记忆或学习历史。
+- 搜索和模型资料只保留在请求内存。版本化 Prompt 和 Validator 校验姓名、URL、引用与联系方式；姓名命中不代表身份已确认。
+- 只有候选预览确认后才写入 Repository；不保存原始证据摘要，仅保存确认字段及简短来源/课程说明。同名同单位不能单独认定重复；核对姓名后还须匹配邮箱，或 URL、单位及院系。
+- 退出/旋转取消后不得再发起后续搜索或模型请求，页面重建不得自动重复付费请求。已发出的同步 HTTP 只能尽力中断，不得承诺撤回或免计费。
+- 当前 `url` schema 仅支持全新安装，旧安装需用户自行重装或清数据，不保留旧数据；不得实际清理设备数据。
 
 ### 天气
 
@@ -230,8 +241,8 @@ Agent 必须以真实文件为准，不得假设不存在的模块已经完成�
 - `allowedMemoryRefs` 与课程/任务等 `allowedLocalRefs` 分开。FILE_ANALYSIS 不读取、不渲染、不允许记忆引用；课表和任务网页抽取也不接入记忆。
 - 成长路径只从 `study_records` 确定性计算最近 56 天的 8 个周片段，不另存派生摘要，不推断能力或成绩，不删除原始历史记录。
 - 上下文与检索只能读取 Repository，不得更新访问时间或计数；首页缓存必须包含实际选中记忆与成长统计的稳定指纹。
-- 清空数据和演示数据重置必须清理 `ai_memories` 及首页建议缓存。迁移 v5→v6 只增表与索引，不重建旧表。
-- 校验记忆表单、启停/置顶/到期、清理确认、文件隔离、检索预算、成长聚合和缓存失效；无设备时不得声称已跑管理界面或迁移仪器测试。
+- 清空数据和演示数据重置必须清理 `ai_memories` 及首页建议缓存；新建 schema 必须包含记忆表及索引，不再维护历史升级路径。
+- 校验记忆表单、启停/置顶/到期、清理确认、文件隔离、检索预算、成长聚合和缓存失效；无设备时不得声称已跑管理界面或新建 schema 仪器测试。
 
 ### 数据库 / Provider
 
@@ -247,10 +258,10 @@ Agent 必须以真实文件为准，不得假设不存在的模块已经完成�
 新增表或字段时必须同步：
 
 - Contract 表名、字段、Uri 和常量。
-- DbHelper 建表、索引、版本号和 `onUpgrade`。
+- DbHelper 完整新建表、索引和版本号；当前版本保持 6，`onUpgrade` 仅保留明确拒绝升级的必需回调。
 - Provider UriMatcher、类型、表映射、collection Uri。
 - model 和 repository。
-- 迁移路径和测试。
+- 新建 schema 和 Repository 测试，不再维护历史迁移路径或升级测试；`FreshDatabaseSchemaInstrumentedTest` 仅验证新建内存数据库，不接触已安装应用数据库。
 
 ### Manifest / 权限
 
@@ -291,6 +302,6 @@ Agent 必须以真实文件为准，不得假设不存在的模块已经完成�
 - 课表导入 AI/本地切换和 LLM 失败回退。
 - 首页 AI 建议真实模型调用、设置开关、加载/失败/缓存状态切换和天气刷新期间的上下文失效。
 - AI 内容整理自然语言增改/状态/删除、统一批量预览、二次删除确认、并发修改失败明细；以及 SAF MIME/大小读取、用户能力三档、真实 OpenAI-Compatible/Gemini 文件请求和三个板块确认。
-- AI 记忆管理页保存期间旋转、启停/置顶/到期和清理确认、成长路径展示以及 v5→v6 迁移执行。
+- AI 记忆管理页保存期间旋转、启停/置顶/到期和清理确认、成长路径展示及新建 schema 检查。
 
 无法运行时必须在最终回复和 PR 中写明原因，例如“本地 SDK 缺失”“没有连接 Android 设备”“未提供真实教务系统页面”。未运行的命令不得写成通过。

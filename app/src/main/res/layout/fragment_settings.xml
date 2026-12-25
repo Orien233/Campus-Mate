@@ -288,6 +288,21 @@
                     android:textColor="@color/campus_text_primary"
                     android:textSize="16sp" />
 
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/llmTeacherLookupSwitch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_llm_teacher_lookup"
+                    android:textColor="@color/campus_text_primary"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_llm_teacher_lookup_help"
+                    android:textColor="@color/campus_text_secondary"
+                    android:textSize="13sp" />
+
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/openAiMemoryButton"
                     style="@style/Widget.MaterialComponents.Button.OutlinedButton"

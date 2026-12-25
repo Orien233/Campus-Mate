@@ -49,6 +49,14 @@ class CourseRepository(context: Context) {
         return rows > 0
     }
 
+    /** Returns exactly the successfully inserted records for post-save UI follow-up. */
+    fun addCoursesReturningIds(courses: List<Course>): List<Long> {
+        courses.forEach(::validateCourse)
+        return courses.mapNotNull { course ->
+            runCatching { addCourse(course) }.getOrNull()?.takeIf { it > 0L }
+        }
+    }
+
     fun deleteCourse(courseId: Long): Boolean {
         require(courseId > 0L) { "Course id is required for delete." }
         val rows = resolver.update(

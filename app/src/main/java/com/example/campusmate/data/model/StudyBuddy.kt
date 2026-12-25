@@ -1,6 +1,6 @@
 package com.example.campusmate.data.model
 
-/** A study partner imported from QR or future manual entry. */
+/** A local contact confirmed from QR, manual entry, or public teacher lookup. */
 data class StudyBuddy(
     val id: Long = 0L,
     val nickname: String,
@@ -8,7 +8,7 @@ data class StudyBuddy(
     val major: String? = null,
     val grade: String? = null,
     val bio: String? = null,
-    val github: String? = null,
+    val url: String? = null,
     val email: String? = null,
     val phone: String? = null,
     val source: Int = SOURCE_QR,
@@ -17,7 +17,7 @@ data class StudyBuddy(
 ) {
     companion object {
         const val SOURCE_QR = 0
-        const val SOURCE_LEGACY_REMOVED = 1
-        const val SOURCE_MANUAL = 2
+        const val SOURCE_MANUAL = 1
+        const val SOURCE_AI_TEACHER = 2
     }
 }

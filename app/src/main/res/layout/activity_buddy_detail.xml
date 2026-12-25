@@ -81,7 +81,7 @@
                     android:padding="@dimen/space_m">
 
                     <TextView
-                        android:id="@+id/buddyDetailGithubText"
+                        android:id="@+id/buddyDetailUrlText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:textColor="@color/campus_text_primary"

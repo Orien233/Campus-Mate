@@ -12,7 +12,7 @@ import com.example.campusmate.util.DbUtils.getRequiredInt
 import com.example.campusmate.util.DbUtils.getRequiredLong
 import com.example.campusmate.util.DbUtils.getRequiredString
 
-/** Repository for study partners, always accessed through ContentResolver. */
+/** Repository for local contacts, always accessed through ContentResolver. */
 class StudyBuddyRepository(context: Context) {
     private val resolver = context.applicationContext.contentResolver
 
@@ -41,15 +41,15 @@ class StudyBuddyRepository(context: Context) {
         return resolver.delete(CampusMateContract.StudyBuddies.buildItemUri(id), null, null) > 0
     }
 
-    fun existsByGithubOrEmail(github: String?, email: String?): Boolean {
-        val githubValue = github?.trimToNull()
+    fun existsByUrlOrEmail(url: String?, email: String?): Boolean {
+        val urlValue = url?.trimToNull()
         val emailValue = email?.trimToNull()
-        if (githubValue == null && emailValue == null) return false
+        if (urlValue == null && emailValue == null) return false
 
         val clauses = mutableListOf<String>()
         val args = mutableListOf<String>()
-        githubValue?.let {
-            clauses.add("${CampusMateContract.StudyBuddies.COLUMN_GITHUB}=?")
+        urlValue?.let {
+            clauses.add("${CampusMateContract.StudyBuddies.COLUMN_URL}=?")
             args.add(it)
         }
         emailValue?.let {
@@ -86,7 +86,7 @@ class StudyBuddyRepository(context: Context) {
                         major = cursor.getNullableString(CampusMateContract.StudyBuddies.COLUMN_MAJOR),
                         grade = cursor.getNullableString(CampusMateContract.StudyBuddies.COLUMN_GRADE),
                         bio = cursor.getNullableString(CampusMateContract.StudyBuddies.COLUMN_BIO),
-                        github = cursor.getNullableString(CampusMateContract.StudyBuddies.COLUMN_GITHUB),
+                        url = cursor.getNullableString(CampusMateContract.StudyBuddies.COLUMN_URL),
                         email = cursor.getNullableString(CampusMateContract.StudyBuddies.COLUMN_EMAIL),
                         phone = cursor.getNullableString(CampusMateContract.StudyBuddies.COLUMN_PHONE),
                         source = cursor.getRequiredInt(CampusMateContract.StudyBuddies.COLUMN_SOURCE),
@@ -106,7 +106,7 @@ class StudyBuddyRepository(context: Context) {
             put(CampusMateContract.StudyBuddies.COLUMN_MAJOR, major?.trimToNull())
             put(CampusMateContract.StudyBuddies.COLUMN_GRADE, grade?.trimToNull())
             put(CampusMateContract.StudyBuddies.COLUMN_BIO, bio?.trimToNull())
-            put(CampusMateContract.StudyBuddies.COLUMN_GITHUB, github?.trimToNull())
+            put(CampusMateContract.StudyBuddies.COLUMN_URL, url?.trimToNull())
             put(CampusMateContract.StudyBuddies.COLUMN_EMAIL, email?.trimToNull())
             put(CampusMateContract.StudyBuddies.COLUMN_PHONE, phone?.trimToNull())
             put(CampusMateContract.StudyBuddies.COLUMN_SOURCE, source)
@@ -117,7 +117,9 @@ class StudyBuddyRepository(context: Context) {
 
     private fun validateBuddy(buddy: StudyBuddy) {
         require(buddy.nickname.isNotBlank()) { "Buddy nickname cannot be blank." }
-        require(buddy.source in StudyBuddy.SOURCE_QR..StudyBuddy.SOURCE_MANUAL) { "Unsupported buddy source." }
+        require(buddy.source in setOf(StudyBuddy.SOURCE_QR, StudyBuddy.SOURCE_MANUAL, StudyBuddy.SOURCE_AI_TEACHER)) {
+            "Unsupported contact source."
+        }
     }
 
     private fun String.trimToNull(): String? = trim().takeIf { it.isNotEmpty() }

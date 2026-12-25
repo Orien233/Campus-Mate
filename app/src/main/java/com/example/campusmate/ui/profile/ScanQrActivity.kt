@@ -107,12 +107,12 @@ class ScanQrActivity : AppCompatActivity() {
             ProfileUiFormatter.schoolLine(buddy.school, buddy.major, buddy.grade)
         findViewById<TextView>(R.id.scanPreviewBioText).text = buildString {
             append(ProfileUiFormatter.optional(buddy.bio))
-            append("\nGitHub：").append(ProfileUiFormatter.optional(buddy.github))
-            append("\n邮箱：").append(ProfileUiFormatter.optional(buddy.email))
-            append("\n手机号：").append(ProfileUiFormatter.optional(buddy.phone))
+            append("\n").append(ProfileUiFormatter.field(this@ScanQrActivity, R.string.profile_url, buddy.url))
+            append("\n").append(ProfileUiFormatter.field(this@ScanQrActivity, R.string.profile_email, buddy.email))
+            append("\n").append(ProfileUiFormatter.field(this@ScanQrActivity, R.string.profile_phone, buddy.phone))
         }
         findViewById<TextView>(R.id.scanDuplicateText).visibility =
-            if (buddyRepository.existsByGithubOrEmail(buddy.github, buddy.email)) View.VISIBLE else View.GONE
+            if (buddyRepository.existsByUrlOrEmail(buddy.url, buddy.email)) View.VISIBLE else View.GONE
     }
 
     private fun confirmAddBuddy() {
