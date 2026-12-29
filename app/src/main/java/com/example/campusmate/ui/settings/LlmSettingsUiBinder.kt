@@ -156,9 +156,9 @@ class LlmSettingsUiBinder(
             resetCustomToTextOnly = false,
             fallbackCustomCapability = config.multimodalCapability
         )
-        temperatureInput.setText(config.temperature.toString())
-        timeoutInput.setText(config.timeoutMillis.toString())
-        maxTokensInput.setText(config.maxOutputTokens.toString())
+        temperatureInput.setText(String.format(java.util.Locale.US, "%.2f", config.temperature).trimEnd('0').trimEnd('.'))
+        timeoutInput.setText(String.format(java.util.Locale.getDefault(), "%d", config.timeoutMillis))
+        maxTokensInput.setText(String.format(java.util.Locale.getDefault(), "%d", config.maxOutputTokens))
         bindApiKeyStatus()
     }
 

@@ -34,6 +34,7 @@ import com.example.campusmate.domain.weather.WeatherResult
 import com.example.campusmate.ui.ai.file.AiFileAnalysisActivity
 import com.example.campusmate.ui.common.CollapsibleSection
 import com.example.campusmate.ui.focus.FocusActivity
+import com.example.campusmate.ui.main.MainActivity
 import com.example.campusmate.ui.settings.SettingsFragment
 import com.example.campusmate.ui.settings.SettingsSectionActivity
 import com.example.campusmate.util.DateTimeUtils
@@ -87,6 +88,18 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         aiContextOrchestrator = AiContextOrchestrator(requireContext().applicationContext)
         dashboardAdviceService = LlmDashboardAdviceService(llmSettingsRepository)
 
+        view.findViewById<View>(R.id.dashboardTodayCoursesCard).setOnClickListener {
+            (activity as? MainActivity)?.navigateTo(R.id.nav_courses)
+        }
+        view.findViewById<View>(R.id.dashboardPendingTasksCard).setOnClickListener {
+            (activity as? MainActivity)?.navigateTo(R.id.nav_tasks)
+        }
+        view.findViewById<View>(R.id.dashboardTodayFocusCard).setOnClickListener {
+            (activity as? MainActivity)?.navigateTo(R.id.nav_plan)
+        }
+        view.findViewById<View>(R.id.dashboardWeekFocusCard).setOnClickListener {
+            (activity as? MainActivity)?.navigateTo(R.id.nav_statistics)
+        }
         view.findViewById<MaterialButton>(R.id.startFocusButton).setOnClickListener {
             startActivity(Intent(requireContext(), FocusActivity::class.java))
         }
@@ -167,8 +180,10 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     private fun bindDashboard(snapshot: DashboardSnapshot) {
         val currentView = view ?: return
         val todayCourses = snapshot.todayCourses
-        currentView.findViewById<TextView>(R.id.tvTodayCourseCount).text = todayCourses.size.toString()
-        currentView.findViewById<TextView>(R.id.tvPendingTaskCount).text = snapshot.pendingTasks.toString()
+        currentView.findViewById<TextView>(R.id.tvTodayCourseCount).text =
+            String.format(java.util.Locale.getDefault(), "%d", todayCourses.size)
+        currentView.findViewById<TextView>(R.id.tvPendingTaskCount).text =
+            String.format(java.util.Locale.getDefault(), "%d", snapshot.pendingTasks)
         currentView.findViewById<TextView>(R.id.tvTodayFocusMinutes).text = getString(R.string.duration_minutes, snapshot.todayDurationMinutes)
         currentView.findViewById<TextView>(R.id.tvWeekFocusMinutes).text = getString(R.string.duration_minutes, snapshot.weeklyDurationMinutes)
         currentView.findViewById<TextView>(R.id.tvTodayPlanCompletion).text =

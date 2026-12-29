@@ -7,6 +7,8 @@ import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.PopupMenu
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.campusmate.R
 import com.example.campusmate.data.model.Course
@@ -16,14 +18,7 @@ class CourseAdapter(
     private val onCourseClick: (Course) -> Unit,
     private val onEditClick: (Course) -> Unit,
     private val onDeleteClick: (Course) -> Unit
-) : RecyclerView.Adapter<CourseAdapter.CourseViewHolder>() {
-    private val courses = mutableListOf<Course>()
-
-    fun submitList(items: List<Course>) {
-        courses.clear()
-        courses.addAll(items)
-        notifyDataSetChanged()
-    }
+) : ListAdapter<Course, CourseAdapter.CourseViewHolder>(DIFF_CALLBACK) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CourseViewHolder {
         val view = LayoutInflater.from(parent.context).inflate(R.layout.item_course, parent, false)
@@ -31,10 +26,8 @@ class CourseAdapter(
     }
 
     override fun onBindViewHolder(holder: CourseViewHolder, position: Int) {
-        holder.bind(courses[position])
+        holder.bind(getItem(position))
     }
-
-    override fun getItemCount(): Int = courses.size
 
     inner class CourseViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val colorView: View = itemView.findViewById(R.id.courseColorView)
@@ -76,6 +69,16 @@ class CourseAdapter(
                 }
                 show()
             }
+        }
+    }
+
+    private companion object {
+        val DIFF_CALLBACK = object : DiffUtil.ItemCallback<Course>() {
+            override fun areItemsTheSame(oldItem: Course, newItem: Course): Boolean =
+                oldItem.id == newItem.id
+
+            override fun areContentsTheSame(oldItem: Course, newItem: Course): Boolean =
+                oldItem == newItem
         }
     }
 }

@@ -22,14 +22,9 @@
     <string name="dashboard_next_course_format">%1$s  第%2$d-%3$d节</string>
     <string name="dashboard_next_course_with_room_format">%1$s  第%2$d-%3$d节 · %4$s</string>
     <string name="dashboard_quick_start_focus">开始专注</string>
-    <string name="dashboard_quick_add_task">添加任务</string>
     <string name="dashboard_quick_import_schedule">导入课表</string>
-    <string name="dashboard_quick_actions_title">快捷操作</string>
-    <string name="dashboard_quick_generate_plan">生成计划</string>
-    <string name="dashboard_quick_view_statistics">查看统计</string>
     <string name="dashboard_weather_title">校园天气</string>
     <string name="dashboard_weather_empty">正在加载天气…</string>
-    <string name="dashboard_weather_detail">%1$s · 湿度 %2$s · 风力 %3$s</string>
     <string name="dashboard_weather_humidity">湿度%1$s</string>
     <string name="dashboard_weather_wind">风力%1$s</string>
     <string name="dashboard_weather_update">更新%1$s · 来源%2$s</string>
@@ -88,8 +83,6 @@
     <string name="empty_tasks_body">添加作业、考试或复习计划后，任务会显示在这里</string>
     <string name="empty_statistics_title">暂无学习记录</string>
     <string name="empty_statistics_body">完成一次专注后，热力图和学习记录会显示在这里</string>
-    <string name="empty_settings_title">偏好设置</string>
-    <string name="empty_settings_body">保存学习目标、提醒和沉浸模式偏好，并提供答辩演示数据入口</string>
     <string name="settings_sections_title">设置分区</string>
     <string name="settings_section_ai">AI 设置</string>
     <string name="settings_section_features">功能与权限设置</string>
@@ -157,7 +150,6 @@
     <string name="action_cancel">取消</string>
     <string name="action_delete">删除</string>
     <string name="action_edit">编辑</string>
-    <string name="action_select">选择</string>
     <string name="action_replace">替换</string>
     <string name="action_clear">清空</string>
     <string name="action_close">关闭</string>
@@ -167,13 +159,10 @@
     <string name="course_overview_total">全部课程</string>
     <string name="course_overview_today">今日课程</string>
     <string name="course_overview_visible">当前显示</string>
-    <string name="course_filter_section_title">筛选与视图</string>
-    <string name="course_actions_section_title">课程操作</string>
     <string name="course_semester_settings">学期设置</string>
     <string name="course_add_title">新增课程</string>
     <string name="course_edit_title">编辑课程</string>
     <string name="course_detail_title">课程详情</string>
-    <string name="course_filter_all">全部</string>
     <string name="weekday_monday">周一</string>
     <string name="weekday_tuesday">周二</string>
     <string name="weekday_wednesday">周三</string>
@@ -185,11 +174,11 @@
     <string name="course_teacher">教师</string>
     <string name="course_classroom">教室</string>
     <string name="course_weekday">星期</string>
-    <string name="course_start_section">开始节次</string>
-    <string name="course_end_section">结束节次</string>
     <string name="course_time_slot">时间段</string>
     <string name="course_start_week">开始周</string>
     <string name="course_end_week">结束周</string>
+    <string name="course_default_start_week">1</string>
+    <string name="course_default_end_week">18</string>
     <string name="course_week_type">单双周</string>
     <string name="course_week_type_every">每周</string>
     <string name="course_week_type_odd">单周</string>
@@ -217,7 +206,6 @@
     <string name="course_not_found">课程不存在或已删除</string>
     <string name="course_name_required">请填写课程名</string>
     <string name="course_positive_number_required">%1$s 必须是正整数</string>
-    <string name="course_section_range_error">结束节次不能早于开始节次</string>
     <string name="course_week_range_error">结束周不能早于开始周</string>
     <string name="course_save_failed">课程保存失败</string>
     <string name="course_conflict_title">发现时间冲突</string>
@@ -228,8 +216,6 @@
     <string name="task_add">添加任务</string>
     <string name="task_overview_title">任务概览</string>
     <string name="task_overview_todo">待完成</string>
-    <string name="task_filter_section_title">筛选与排序</string>
-    <string name="task_actions_section_title">任务操作</string>
     <string name="task_action_add_homework">添加作业</string>
     <string name="task_action_add_exam">添加考试</string>
     <string name="task_action_add_review">添加复习</string>
@@ -301,7 +287,6 @@
     <string name="task_ai_privacy_title">AI 任务解析隐私说明</string>
     <string name="task_ai_privacy_message">当前网页内容会发送给你选择的模型服务商进行解析。CampusMate 不提供模型服务，不代理请求，也不会在此页面保存账号、密码或 Cookie。解析结果只会先回填表单或进入导入预览，确认后才会写入任务。</string>
     <string name="task_ai_privacy_continue">我已了解，继续解析</string>
-    <string name="task_ai_parse_unavailable">AI 当前不可用，请先在设置中启用 AI 并填写 API Key</string>
     <string name="task_ai_parse_local_fallback">AI 当前不可用，正在改用本地规则解析</string>
     <string name="task_ai_parse_failed">AI 任务解析失败</string>
     <string name="task_ai_fallback_title">改用本地规则解析？</string>
@@ -347,7 +332,6 @@
     <string name="import_paste_hint">粘贴课表 HTML</string>
     <string name="import_paste_action">解析粘贴内容</string>
     <string name="import_webview_action">WebView 提取课表 HTML</string>
-    <string name="import_webview_not_ready">当前版本暂未开放完整网页导入，可使用粘贴 HTML 导入。本阶段不保存账号密码，也不绕过验证码</string>
     <string name="import_webview_title">WebView 课表导入</string>
     <string name="import_webview_url_hint">教务系统入口网址（登录后手动进入选课/课表页再提取）</string>
     <string name="import_webview_open">打开网页</string>
@@ -370,7 +354,6 @@
     <string name="import_all_selected">仍然导入选中课程</string>
     <string name="import_no_selected_courses">没有可导入的选中课程</string>
     <string name="import_success_message">已导入 %1$d 门课程，跳过 %2$d 门</string>
-    <string name="import_log_message">导入 %1$d，跳过 %2$d，冲突 %3$d</string>
 
     <string name="focus_title">番茄专注</string>
     <string name="focus_default_title">专注学习</string>
@@ -407,7 +390,6 @@
     <string name="statistics_streak">连续学习</string>
     <string name="statistics_streak_days">%1$d 天</string>
     <string name="statistics_heatmap_title">学习热力图</string>
-    <string name="statistics_heatmap_subtitle">最近 84 天，每个格子代表一天，颜色越深表示学习时长越长</string>
     <string name="statistics_heatmap_subtitle_compact">最近 4 周，点击标题可展开到最近 84 天</string>
     <string name="statistics_heatmap_subtitle_expanded">最近 84 天，每个格子代表一天，颜色越深表示学习时长越长</string>
     <string name="statistics_records_section_title">学习记录</string>
@@ -430,10 +412,12 @@
     <string name="buddy_detail_title">联系人详情</string>
     <string name="buddy_empty_title">暂无联系人</string>
     <string name="buddy_empty_body">在 AI 设置中开启教师公开信息查询并新增课程后，确认保存的教师联系人会显示在这里</string>
+    <string name="buddy_empty_combined">%1$s\n%2$s</string>
     <string name="buddy_source_manual">手动</string>
     <string name="buddy_source_ai_teacher">AI 教师查询</string>
     <string name="buddy_added_from">来源%1$s</string>
     <string name="buddy_added_at">添加时间%1$s</string>
+    <string name="buddy_source_and_added_at">%1$s\n%2$s</string>
     <string name="buddy_delete_title">删除联系人</string>
     <string name="buddy_delete_message">确定删除“%1$s”吗？</string>
     <string name="buddy_delete_success">联系人已删除</string>
@@ -459,9 +443,7 @@
     <string name="teacher_contact_phone_format">电话：%1$s</string>
     <string name="teacher_contact_evidence_format">证据：\n%1$s</string>
     <string name="teacher_contact_note">AI 整理的公开信息，已由用户确认，仍需自行核验。关联课程：%1$s</string>
-    <string name="teacher_contact_batch_limit">本次最多查询 8 位不同教师。</string>
 
-    <string name="plan_title">学习计划</string>
     <string name="plan_add_title">添加计划</string>
     <string name="plan_edit_title">编辑计划</string>
     <string name="plan_form_title_hint">计划标题</string>
@@ -472,14 +454,11 @@
     <string name="plan_form_type_daily">每日</string>
     <string name="plan_form_type_weekly">每周</string>
     <string name="plan_today_overview">今日计划概览</string>
-    <string name="plan_generate_section_title">智能生成</string>
     <string name="plan_empty_title">暂无学习计划</string>
     <string name="plan_empty_body">基于课程表和待办任务智能生成每日学习计划</string>
     <string name="plan_generate_today">生成今日计划</string>
     <string name="plan_generate_week">生成本周计划</string>
-    <string name="plan_generate_today_desc">结合课程表和待办任务，智能生成学习计划</string>
     <string name="plan_generate_using_ai">正在使用 AI 生成…</string>
-    <string name="plan_generate_using_local">正在使用本地算法生成…</string>
     <string name="plan_generate_fallback_to_local">AI 不可用，切换到本地算法</string>
     <string name="plan_manual_default_title">自主学习</string>
     <string name="plan_add_invalid">请填写计划标题和有效学习时长</string>
@@ -506,13 +485,10 @@
     <string name="plan_week_summary">本周计划: %1$d 项 · %2$d 分钟</string>
     <string name="plan_completion_rate">完成率: %1$d%%</string>
     <string name="plan_date_label_format">%1$s %2$s</string>
-    <string name="plan_selected_date_content_description">已选择%1$s，%2$s日</string>
-    <string name="plan_date_content_description">选择%1$s，%2$s日</string>
     <string name="plan_week_preview_title">本周计划预览</string>
     <string name="plan_week_generating">正在生成本周计划…</string>
     <string name="plan_week_day_empty">当天暂无计划</string>
     <string name="plan_confirm_all">一键全部确认</string>
-    <string name="plan_confirm">确认</string>
     <string name="plan_none_selected">请至少选择一项计划</string>
     <string name="plan_local_generation_tip">未检测到 API Key，当前计划基于本地课程和考试数据生成</string>
     <string name="plan_week_save_success">已保存 %1$d 项计划</string>
@@ -538,7 +514,6 @@
     <string name="llm_plan_added_success">AI 生成的计划已追加到当日计划</string>
     <string name="llm_plan_replaced_success">AI 生成的计划已替换当日计划</string>
     <string name="llm_plan_no_key">未配置 AI API Key，请在设置中填写</string>
-    <string name="llm_plan_no_key_settings">请先配置 AI API Key</string>
     <string name="llm_plan_network_error">网络请求失败，请检查网络连接</string>
     <string name="llm_plan_parse_error">AI 返回格式解析失败</string>
     <string name="llm_plan_timeout">AI 响应超时，请重试</string>
@@ -546,14 +521,11 @@
     <string name="llm_plan_rate_limit">请求频率超限，请稍后再试</string>
     <string name="llm_plan_server_error">AI 服务暂不可用</string>
     <string name="llm_plan_disabled">AI 计划生成未启用，请在设置中开启</string>
-    <string name="llm_plan_warning_time_overlap">注意：部分计划时间与课程重叠</string>
-    <string name="llm_plan_warning_time_invalid">注意：部分计划时间设置不合理</string>
     <string name="llm_plan_course_check_passed">已校验：计划已避开课程时间</string>
     <string name="llm_plan_course_check_warning">课程冲突提醒</string>
     <string name="llm_plan_course_conflict_format">%1$s 与课程“%2$s”重叠（%3$s）</string>
     <string name="llm_plan_course_summary_title">课程占用摘要</string>
     <string name="llm_plan_course_summary_empty">当天暂无课程占用</string>
-    <string name="llm_plan_course_summary_item">%1$s %2$s %3$s</string>
 
     <string name="import_mode_title">解析模式</string>
     <string name="import_mode_body">默认推荐 AI 辅助解析；如 AI 不可用，可切换到本地规则解析。首次使用 AI 时会提示隐私说明。</string>
@@ -577,12 +549,8 @@
     <string name="import_preview_section_time_info">已识别节次时间：%1$d 条（导入确认后应用）</string>
     <string name="import_preview_parser_unknown">未知解析方式</string>
     <string name="import_log_message_with_parser">导入 %1$d，跳过 %2$d，冲突 %3$d，解析：%4$s</string>
-    <string name="notification_filter_title">通知过滤</string>
-    <string name="notification_filter_description">专注时屏蔽非重要通知</string>
     <string name="notification_filter_enabled">通知过滤已开启：专注时将屏蔽其他应用通知</string>
     <string name="notification_filter_disabled">通知过滤已关闭：专注时不会屏蔽其他应用通知</string>
-    <string name="notification_filter_not_granted">通知过滤需要授权通知访问权限</string>
-    <string name="focus_dnd_title">专注勿扰</string>
     <string name="focus_dnd_description">专注时自动开启勿扰模式</string>
     <string name="focus_dnd_enabled">专注勿扰已开启：专注时自动开启系统勿扰模式</string>
     <string name="focus_dnd_disabled">专注勿扰已关闭：专注时不会自动开启勿扰模式</string>
@@ -678,6 +646,7 @@
     <string name="ai_record_apply_report_title">应用结果</string>
     <string name="ai_record_apply_success">成功 %1$d 项</string>
     <string name="ai_record_apply_failed">失败 %1$d 项</string>
+    <string name="ai_record_send_action">解析文字指令</string>
     <string name="ai_file_intro">从一个文件中提取课程、任务、计划和学习要点。模型结果只会进入预览页，确认后才写入对应板块。</string>
     <string name="ai_file_privacy">发送范围：本次选择的文件，以及未来 7 天内最小化的课程名称、节次、任务标题和占用时间。不发送天气、学习历史、设置城市、教师、教室、任务描述、文件路径或原文件名。</string>
     <string name="ai_file_support_text_only">当前模型（%1$s）仅支持文本文件：TXT、Markdown、CSV、JSON、HTML、XML（最多 256 KiB）；不支持图片或 PDF。</string>
@@ -720,11 +689,11 @@
     <string name="ai_file_parser_label">AI 文件分析</string>
     <string name="ai_file_error_disabled">AI 或文件分析开关未启用，请先打开 AI 设置。</string>
     <string name="ai_file_error_no_key">尚未配置 API Key，请先打开 AI 设置。</string>
-    <string name="ai_file_error_unsupported">不支持这种文件类型，请选择文本、受支持图片或 PDF。</string>
-    <string name="ai_file_error_capability">当前模型能力声明不支持这个文件。请更换文件，或在确认模型真实支持后修改 AI 设置。</string>
+    <string name="ai_file_error_unsupported">不支持这种文件类型，请选择受支持的文本文件或图片（DeepSeek 对话接口不支持内联 PDF）。</string>
+    <string name="ai_file_error_capability">当前 DeepSeek 模型不支持这个文件模态。请更换文件，或切换为支持图片的 deepseek-flash 模型。</string>
     <string name="ai_file_error_empty">文件为空或只包含空白内容。</string>
     <string name="ai_file_error_text_too_large">文本文件超过 256 KiB，未发送。</string>
-    <string name="ai_file_error_binary_too_large">图片或 PDF 超过 8 MiB，未发送。</string>
+    <string name="ai_file_error_binary_too_large">图片超过 8 MiB，未发送。</string>
     <string name="ai_file_error_text_too_long">文本内容过长，未发送。</string>
     <string name="ai_file_error_read_failed">无法读取所选文件，请重新选择。</string>
     <string name="ai_file_error_request">模型请求失败，文件未保存；可检查网络或模型设置后重试。</string>

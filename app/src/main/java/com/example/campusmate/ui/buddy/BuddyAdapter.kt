@@ -4,6 +4,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.campusmate.R
 import com.example.campusmate.data.model.StudyBuddy
@@ -11,14 +13,7 @@ import com.example.campusmate.data.model.StudyBuddy
 /** RecyclerView adapter for saved contacts. */
 class BuddyAdapter(
     private val onBuddyClick: (StudyBuddy) -> Unit
-) : RecyclerView.Adapter<BuddyAdapter.BuddyViewHolder>() {
-    private val buddies = mutableListOf<StudyBuddy>()
-
-    fun submitList(items: List<StudyBuddy>) {
-        buddies.clear()
-        buddies.addAll(items)
-        notifyDataSetChanged()
-    }
+) : ListAdapter<StudyBuddy, BuddyAdapter.BuddyViewHolder>(DIFF_CALLBACK) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BuddyViewHolder {
         val view = LayoutInflater.from(parent.context).inflate(R.layout.item_buddy, parent, false)
@@ -26,10 +21,8 @@ class BuddyAdapter(
     }
 
     override fun onBindViewHolder(holder: BuddyViewHolder, position: Int) {
-        holder.bind(buddies[position])
+        holder.bind(getItem(position))
     }
-
-    override fun getItemCount(): Int = buddies.size
 
     inner class BuddyViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val nameText: TextView = itemView.findViewById(R.id.buddyNameText)
@@ -44,6 +37,16 @@ class BuddyAdapter(
                 BuddyUiFormatter.sourceLabel(itemView.context, buddy.source)
             )
             itemView.setOnClickListener { onBuddyClick(buddy) }
+        }
+    }
+
+    private companion object {
+        val DIFF_CALLBACK = object : DiffUtil.ItemCallback<StudyBuddy>() {
+            override fun areItemsTheSame(oldItem: StudyBuddy, newItem: StudyBuddy): Boolean =
+                oldItem.id == newItem.id
+
+            override fun areContentsTheSame(oldItem: StudyBuddy, newItem: StudyBuddy): Boolean =
+                oldItem == newItem
         }
     }
 }

@@ -555,9 +555,21 @@ class WeekPlanAdapter(
     private val items = mutableListOf<WeekPlanItem>()
 
     fun submitList(newItems: List<WeekPlanItem>) {
+        val oldItems = items.toList()
+        val updated = newItems.toList()
+        val diff = androidx.recyclerview.widget.DiffUtil.calculateDiff(
+            object : androidx.recyclerview.widget.DiffUtil.Callback() {
+                override fun getOldListSize(): Int = oldItems.size
+                override fun getNewListSize(): Int = updated.size
+                override fun areItemsTheSame(oldPos: Int, newPos: Int): Boolean =
+                    oldItems[oldPos].plan == updated[newPos].plan
+                override fun areContentsTheSame(oldPos: Int, newPos: Int): Boolean =
+                    oldItems[oldPos] == updated[newPos]
+            }
+        )
         items.clear()
-        items.addAll(newItems)
-        notifyDataSetChanged()
+        items.addAll(updated)
+        diff.dispatchUpdatesTo(this)
     }
 
     override fun onCreateViewHolder(parent: android.view.ViewGroup, viewType: Int): ViewHolder {

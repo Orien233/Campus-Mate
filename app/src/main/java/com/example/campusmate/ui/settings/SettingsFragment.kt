@@ -139,7 +139,9 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
     }
 
     private fun bindCurrentSettings() {
-        dailyGoalInput.setText(settingsRepository.getDailyGoalMinutes().toString())
+        dailyGoalInput.setText(
+            String.format(java.util.Locale.getDefault(), "%d", settingsRepository.getDailyGoalMinutes())
+        )
         planEarliestTimeInput.setText(settingsRepository.getPlanEarliestTime())
         planLatestTimeInput.setText(settingsRepository.getPlanLatestTime())
         weatherCityInput.setText(settingsRepository.getWeatherCity())

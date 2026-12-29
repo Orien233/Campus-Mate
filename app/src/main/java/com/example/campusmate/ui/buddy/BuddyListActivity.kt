@@ -50,7 +50,11 @@ class BuddyListActivity : AppCompatActivity() {
 
     private fun setupList() {
         emptyText = findViewById(R.id.buddyEmptyText)
-        emptyText.text = "${getString(R.string.buddy_empty_title)}\n${getString(R.string.buddy_empty_body)}"
+        emptyText.text = getString(
+            R.string.buddy_empty_combined,
+            getString(R.string.buddy_empty_title),
+            getString(R.string.buddy_empty_body)
+        )
         recyclerView = findViewById(R.id.buddyRecyclerView)
         adapter = BuddyAdapter { buddy ->
             startActivity(Intent(this, BuddyDetailActivity::class.java).putExtra(BuddyDetailActivity.EXTRA_BUDDY_ID, buddy.id))

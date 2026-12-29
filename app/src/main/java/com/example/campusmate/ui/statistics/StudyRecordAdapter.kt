@@ -4,20 +4,15 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.campusmate.R
 import com.example.campusmate.data.model.StudyRecord
 import com.example.campusmate.util.DateTimeUtils
 
 /** Adapter for study records shown in a selected-day detail dialog. */
-class StudyRecordAdapter : RecyclerView.Adapter<StudyRecordAdapter.StudyRecordViewHolder>() {
-    private val records = mutableListOf<StudyRecord>()
-
-    fun submitList(items: List<StudyRecord>) {
-        records.clear()
-        records.addAll(items)
-        notifyDataSetChanged()
-    }
+class StudyRecordAdapter : ListAdapter<StudyRecord, StudyRecordAdapter.StudyRecordViewHolder>(DIFF_CALLBACK) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): StudyRecordViewHolder {
         val view = LayoutInflater.from(parent.context).inflate(R.layout.item_study_record, parent, false)
@@ -25,10 +20,8 @@ class StudyRecordAdapter : RecyclerView.Adapter<StudyRecordAdapter.StudyRecordVi
     }
 
     override fun onBindViewHolder(holder: StudyRecordViewHolder, position: Int) {
-        holder.bind(records[position])
+        holder.bind(getItem(position))
     }
-
-    override fun getItemCount(): Int = records.size
 
     class StudyRecordViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val titleText: TextView = itemView.findViewById(R.id.studyRecordTitleText)
@@ -42,6 +35,16 @@ class StudyRecordAdapter : RecyclerView.Adapter<StudyRecordAdapter.StudyRecordVi
             durationText.text = context.getString(R.string.duration_minutes, record.durationSec / 60)
             timeText.text = record.startAt?.let { DateTimeUtils.formatDateTime(it) } ?: record.recordDate
             noteText.text = record.note?.takeIf { it.isNotBlank() } ?: context.getString(R.string.statistics_record_no_note)
+        }
+    }
+
+    private companion object {
+        val DIFF_CALLBACK = object : DiffUtil.ItemCallback<StudyRecord>() {
+            override fun areItemsTheSame(oldItem: StudyRecord, newItem: StudyRecord): Boolean =
+                oldItem.id == newItem.id
+
+            override fun areContentsTheSame(oldItem: StudyRecord, newItem: StudyRecord): Boolean =
+                oldItem == newItem
         }
     }
 }

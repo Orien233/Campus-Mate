@@ -79,7 +79,7 @@ class BuddyDetailActivity : AppCompatActivity() {
             BuddyUiFormatter.field(this, R.string.profile_phone, buddy.phone)
         val source = getString(R.string.buddy_added_from, BuddyUiFormatter.sourceLabel(this, buddy.source))
         findViewById<TextView>(R.id.buddyDetailSourceText).text =
-            "$source\n${BuddyUiFormatter.addedAtLabel(this, buddy.addedAt)}"
+            getString(R.string.buddy_source_and_added_at, source, BuddyUiFormatter.addedAtLabel(this, buddy.addedAt))
     }
 
     private fun confirmDelete(buddy: StudyBuddy) {

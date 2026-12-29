@@ -4,7 +4,6 @@
     android:id="@+id/settingsRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/campus_background"
     android:fillViewport="true">
 
     <LinearLayout
@@ -101,7 +100,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_s"
                     android:text="@string/action_save"
-                    app:icon="@drawable/ic_settings" />
+                    app:icon="@drawable/ic_save" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -310,7 +309,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_m"
                     android:text="@string/ai_memory_manage"
-                    app:icon="@drawable/ic_settings" />
+                    app:icon="@drawable/ic_memory" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -499,7 +498,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_m"
                     android:text="@string/settings_llm_save"
-                    app:icon="@drawable/ic_settings" />
+                    app:icon="@drawable/ic_save" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/llmTestButton"
@@ -586,7 +585,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_s"
                     android:text="@string/action_save"
-                    app:icon="@drawable/ic_settings" />
+                    app:icon="@drawable/ic_save" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/useCurrentWeatherLocationButton"
@@ -595,7 +594,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_s"
                     android:text="@string/settings_weather_use_current_location"
-                    app:icon="@drawable/ic_settings" />
+                    app:icon="@drawable/ic_location" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

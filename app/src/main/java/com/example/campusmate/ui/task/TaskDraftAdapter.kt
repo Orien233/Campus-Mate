@@ -5,6 +5,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.example.campusmate.R
 import com.example.campusmate.domain.task.TaskDraft
@@ -18,9 +19,19 @@ class TaskDraftAdapter(
     private val items = mutableListOf<TaskDraftItem>()
 
     fun submitList(newItems: List<TaskDraftItem>) {
+        val oldItems = items.toList()
+        val updated = newItems.toList()
+        val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+            override fun getOldListSize(): Int = oldItems.size
+            override fun getNewListSize(): Int = updated.size
+            override fun areItemsTheSame(oldPos: Int, newPos: Int): Boolean =
+                oldItems[oldPos].draft == updated[newPos].draft
+            override fun areContentsTheSame(oldPos: Int, newPos: Int): Boolean =
+                oldItems[oldPos] == updated[newPos]
+        })
         items.clear()
-        items.addAll(newItems)
-        notifyDataSetChanged()
+        items.addAll(updated)
+        diff.dispatchUpdatesTo(this)
     }
 
     fun selectedItems(): List<TaskDraftItem> = items.filter { it.selected }

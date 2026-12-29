@@ -66,9 +66,13 @@ class CourseListFragment : Fragment(R.layout.fragment_course_list) {
     }
 
     private fun bindCourses(allCourses: List<Course>) {
-        totalCountText.text = allCourses.size.toString()
-        todayCountText.text = allCourses.count { it.weekday == DateTimeUtils.currentWeekday() }.toString()
-        visibleCountText.text = allCourses.size.toString()
+        totalCountText.text = String.format(java.util.Locale.getDefault(), "%d", allCourses.size)
+        todayCountText.text = String.format(
+            java.util.Locale.getDefault(),
+            "%d",
+            allCourses.count { it.weekday == DateTimeUtils.currentWeekday() }
+        )
+        visibleCountText.text = String.format(java.util.Locale.getDefault(), "%d", allCourses.size)
         renderTimetable(allCourses)
         val isEmpty = allCourses.isEmpty()
         emptyStateView.visibility = if (isEmpty) View.VISIBLE else View.GONE
