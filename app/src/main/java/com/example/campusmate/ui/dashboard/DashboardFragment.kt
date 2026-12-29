@@ -8,17 +8,27 @@ import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.example.campusmate.R
 import com.example.campusmate.data.model.Course
 import com.example.campusmate.data.model.StudyPlan
 import com.example.campusmate.data.model.StudyTask
+import com.example.campusmate.data.repository.CourseMaterialRepository
 import com.example.campusmate.data.repository.CourseRepository
 import com.example.campusmate.data.repository.DashboardAdviceCacheRepository
 import com.example.campusmate.data.repository.LlmSettingsRepository
 import com.example.campusmate.data.repository.SettingsRepository
+import com.example.campusmate.data.repository.StudyFlashcardRepository
 import com.example.campusmate.data.repository.StudyPlanRepository
 import com.example.campusmate.data.repository.TaskRepository
 import com.example.campusmate.data.repository.WeatherRepository
+import com.example.campusmate.domain.ai.proactive.ProactiveGuidanceAction
+import com.example.campusmate.domain.ai.proactive.ProactiveGuidanceEngine
+import com.example.campusmate.domain.ai.proactive.ProactiveGuidanceInput
+import com.example.campusmate.domain.ai.proactive.ProactiveGuidanceItem
+import com.example.campusmate.domain.schedule.SemesterWeekCalculator
+import com.example.campusmate.ui.study.CourseStudyActivity
 import com.example.campusmate.domain.ai.advice.AiAdvicePriority
 import com.example.campusmate.domain.ai.advice.AiDashboardAdviceEnvelope
 import com.example.campusmate.domain.ai.advice.AiDashboardAdviceFailureReason
@@ -50,6 +60,8 @@ import kotlinx.coroutines.withContext
 /** Dashboard entry point for daily course, task, and focus summaries. */
 class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     private lateinit var courseRepository: CourseRepository
+    private lateinit var materialRepository: CourseMaterialRepository
+    private lateinit var flashcardRepository: StudyFlashcardRepository
     private lateinit var taskRepository: TaskRepository
     private lateinit var planRepository: StudyPlanRepository
     private lateinit var settingsRepository: SettingsRepository
@@ -58,6 +70,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     private lateinit var dashboardAdviceCacheRepository: DashboardAdviceCacheRepository
     private lateinit var aiContextOrchestrator: AiContextOrchestrator
     private lateinit var dashboardAdviceService: LlmDashboardAdviceService
+    private lateinit var proactiveAdapter: ProactiveGuidanceAdapter
     private var weatherLoadToken: Long = 0L
     private var weatherGuideDialogShowing = false
     private var dashboardAdviceLoadToken: Long = 0L
@@ -79,6 +92,8 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         courseRepository = CourseRepository(requireContext())
+        materialRepository = CourseMaterialRepository(requireContext())
+        flashcardRepository = StudyFlashcardRepository(requireContext())
         taskRepository = TaskRepository(requireContext())
         planRepository = StudyPlanRepository(requireContext())
         settingsRepository = SettingsRepository(requireContext())
@@ -87,6 +102,12 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         dashboardAdviceCacheRepository = DashboardAdviceCacheRepository(requireContext())
         aiContextOrchestrator = AiContextOrchestrator(requireContext().applicationContext)
         dashboardAdviceService = LlmDashboardAdviceService(llmSettingsRepository)
+
+        proactiveAdapter = ProactiveGuidanceAdapter(::handleProactiveAction)
+        view.findViewById<RecyclerView>(R.id.dashboardProactiveRecyclerView).apply {
+            layoutManager = LinearLayoutManager(requireContext())
+            adapter = proactiveAdapter
+        }
 
         view.findViewById<View>(R.id.dashboardTodayCoursesCard).setOnClickListener {
             (activity as? MainActivity)?.navigateTo(R.id.nav_courses)
@@ -152,13 +173,42 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         val weekStartDate = DateTimeUtils.startOfWeekDate()
         viewLifecycleOwner.lifecycleScope.launch {
             val snapshot = withContext(Dispatchers.IO) {
-                val todayCourses = courseRepository.getTodayCourses()
-                val pendingTasks = taskRepository.getAllTasks().count { it.status == StudyTask.STATUS_TODO }
+                val now = DateTimeUtils.nowMillis()
+                val allCourses = courseRepository.getAllCourses()
+                val semesterStart = settingsRepository.getSemesterStartDate()
+                val (todayCourses, currentWeek) = SemesterWeekCalculator.filterActiveCoursesForDate(
+                    courses = allCourses,
+                    targetDate = todayDate,
+                    semesterStartDate = semesterStart
+                )
+                val allTasks = taskRepository.getAllTasks()
+                val pendingTasks = allTasks.count { it.status == StudyTask.STATUS_TODO && !it.isDeleted }
                 val todayPlans = planRepository.getPlansByDate(todayDate)
                 val todayDurationMinutes = getCompletedPlanMinutesForDate(todayDate)
                 val weeklyDurationMinutes = getWeekCompletedMinutes(weekStartDate)
+                val cal = java.util.Calendar.getInstance()
+                val currentMinutesOfDay = cal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + cal.get(java.util.Calendar.MINUTE)
+                val proactiveItems = ProactiveGuidanceEngine.evaluate(
+                    ProactiveGuidanceInput(
+                        nowMillis = now,
+                        todayDate = todayDate,
+                        currentMinutesOfDay = currentMinutesOfDay,
+                        semesterStartDate = semesterStart,
+                        earliestPlanTime = settingsRepository.getPlanEarliestTime(),
+                        latestPlanTime = settingsRepository.getPlanLatestTime(),
+                        dailyGoalMinutes = settingsRepository.getDailyGoalMinutes(),
+                        todayStudyMinutes = todayDurationMinutes,
+                        courses = allCourses,
+                        tasks = allTasks,
+                        todayPlans = todayPlans,
+                        materials = materialRepository.getAllMaterials(),
+                        dueFlashcards = flashcardRepository.getDueFlashcards(now),
+                        sectionTimeSlots = settingsRepository.getSectionTimeSlots()
+                    )
+                )
                 DashboardSnapshot(
                     todayCourses = todayCourses,
+                    currentWeek = currentWeek,
                     pendingTasks = pendingTasks,
                     totalPlans = todayPlans.size,
                     completedPlans = todayPlans.count { it.status == StudyPlan.STATUS_COMPLETED },
@@ -169,7 +219,8 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                     ),
                     weekTrendDelta = weeklyDurationMinutes - getWeekCompletedMinutes(
                         DateTimeUtils.datePlusDays(weekStartDate, -7)
-                    )
+                    ),
+                    proactiveItems = proactiveItems
                 )
             }
             if (!isAdded || view == null) return@launch
@@ -201,6 +252,10 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             text = formatTrend(R.string.dashboard_week_trend_format, snapshot.weekTrendDelta)
             setTextColor(requireContext().getColor(colorForDelta(snapshot.weekTrendDelta)))
         }
+        currentView.findViewById<TextView>(R.id.tvNextCourseLabel).text =
+            snapshot.currentWeek?.let { week ->
+                getString(R.string.dashboard_next_course_with_week, week)
+            } ?: getString(R.string.dashboard_next_course)
         currentView.findViewById<TextView>(R.id.tvNextCourseValue).text =
             todayCourses.firstOrNull()?.let { course ->
                 course.classroom?.takeIf { it.isNotBlank() }?.let { classroom ->
@@ -208,17 +263,51 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 } ?: getString(R.string.dashboard_next_course_format, course.name, course.startSection, course.endSection)
             }
                 ?: getString(R.string.dashboard_no_next_course)
+        val proactiveCard = currentView.findViewById<View>(R.id.dashboardProactiveCard)
+        proactiveCard.visibility = if (snapshot.proactiveItems.isEmpty()) View.GONE else View.VISIBLE
+        proactiveAdapter.submitList(snapshot.proactiveItems)
+    }
+
+    private fun handleProactiveAction(item: ProactiveGuidanceItem) {
+        when (item.action) {
+            ProactiveGuidanceAction.OPEN_FLASHCARDS -> {
+                item.targetCourseId?.let { id ->
+                    startActivity(CourseStudyActivity.intentFor(requireContext(), id, CourseStudyActivity.TAB_FLASHCARDS))
+                }
+            }
+            ProactiveGuidanceAction.OPEN_COURSE_QUIZ -> {
+                item.targetCourseId?.let { id ->
+                    startActivity(CourseStudyActivity.intentFor(requireContext(), id, CourseStudyActivity.TAB_QUIZ))
+                }
+            }
+            ProactiveGuidanceAction.OPEN_COURSE_TUTOR -> {
+                item.targetCourseId?.let { id ->
+                    startActivity(CourseStudyActivity.intentFor(requireContext(), id, CourseStudyActivity.TAB_TUTOR))
+                }
+            }
+            ProactiveGuidanceAction.START_FOCUS -> {
+                startActivity(Intent(requireContext(), FocusActivity::class.java))
+            }
+            ProactiveGuidanceAction.OPEN_PLAN_TAB -> {
+                (activity as? MainActivity)?.navigateTo(R.id.nav_plan)
+            }
+            ProactiveGuidanceAction.OPEN_TASKS_TAB -> {
+                (activity as? MainActivity)?.navigateTo(R.id.nav_tasks)
+            }
+        }
     }
 
     private data class DashboardSnapshot(
         val todayCourses: List<Course>,
+        val currentWeek: Int?,
         val pendingTasks: Int,
         val totalPlans: Int,
         val completedPlans: Int,
         val todayDurationMinutes: Int,
         val weeklyDurationMinutes: Int,
         val todayTrendDelta: Int,
-        val weekTrendDelta: Int
+        val weekTrendDelta: Int,
+        val proactiveItems: List<ProactiveGuidanceItem>
     )
 
     private data class DashboardAdviceRefreshOutcome(

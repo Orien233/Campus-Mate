@@ -836,4 +836,17 @@
     <string name="study_flashcard_saved_count">已保存 %1$d 张闪卡</string>
     <string name="study_flashcard_record_title">闪卡复习：%1$s</string>
     <string name="study_flashcard_record_note">完成 %1$d 张间隔重复闪卡复习</string>
+    <!-- Proactive Guidance & Semester Week -->
+    <string name="dashboard_next_course_with_week">第 %1$d 周 · 下一节课</string>
+    <string name="dashboard_proactive_title">AI 主动提醒与建议</string>
+    <string name="dashboard_proactive_subtitle">基于本地课表、DDL、闪卡与已上传课件实时生成，点击操作后才按需调用 DeepSeek</string>
+    <string name="settings_semester_start_title">学期起始日（第 1 周）</string>
+    <string name="settings_semester_start_unset">未设置（当前课程仅按星期匹配）</string>
+    <string name="settings_semester_start_active">第 1 周起始：%1$s（当前第 %2$d 周）</string>
+    <string name="settings_semester_start_future">第 1 周起始：%1$s（尚未开学）</string>
+    <string name="settings_semester_start_pick">选择学期起始日</string>
+    <string name="settings_semester_start_saved">学期起始日已设为 %1$s</string>
+    <string name="settings_semester_start_cleared">已清除学期起始日</string>
+    <string name="focus_finished_quiz_prompt">专注完成！要去关联课程做 4 题 AI 快测巩固吗？</string>
+    <string name="focus_finished_quiz_action">去做快测</string>
 </resources>

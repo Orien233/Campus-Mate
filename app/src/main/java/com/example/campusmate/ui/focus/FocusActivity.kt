@@ -23,6 +23,7 @@ import com.example.campusmate.domain.focus.FaceDownDetector
 import com.example.campusmate.domain.focus.FocusEvent
 import com.example.campusmate.domain.focus.FocusState
 import com.example.campusmate.domain.focus.FocusStateMachine
+import com.example.campusmate.ui.study.CourseStudyActivity
 import com.example.campusmate.util.PermissionUtils
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
@@ -258,7 +259,20 @@ class FocusActivity : AppCompatActivity(), FaceDownDetector.Listener {
         val remainingSec = intent.getIntExtra(FocusService.EXTRA_REMAINING_SEC, 0)
         val pauseCount = intent.getIntExtra(FocusService.EXTRA_PAUSE_COUNT, 0)
         val title = intent.getStringExtra(FocusService.EXTRA_TITLE).orEmpty()
+        val wasRunning = serviceRunning
         serviceRunning = stateName != FocusState.FINISHED.name && stateName != FocusState.CANCELLED.name
+        if (wasRunning && stateName == FocusState.FINISHED.name) {
+            val finishedCourseId = selectedTask()?.courseId
+            if (finishedCourseId != null && finishedCourseId > 0L) {
+                Snackbar.make(rootView, R.string.focus_finished_quiz_prompt, Snackbar.LENGTH_LONG)
+                    .setAction(R.string.focus_finished_quiz_action) {
+                        startActivity(
+                            CourseStudyActivity.intentFor(this, finishedCourseId, CourseStudyActivity.TAB_QUIZ)
+                        )
+                    }
+                    .show()
+            }
+        }
         if (remainingSec > activePlannedSec) {
             activePlannedSec = remainingSec
         }

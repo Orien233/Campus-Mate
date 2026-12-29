@@ -99,6 +99,20 @@ class SettingsRepository(context: Context) {
         preferences.edit().putString(KEY_PLAN_LATEST_TIME, normalizePlanTime(value, DEFAULT_PLAN_LATEST_TIME)).apply()
     }
 
+    fun getSemesterStartDate(): String? {
+        val raw = preferences.getString(KEY_SEMESTER_START_DATE, null)?.trim().orEmpty()
+        return raw.takeIf { DateTimeUtils.parseDateMillis(it) != null }
+    }
+
+    fun setSemesterStartDate(date: String?) {
+        val normalized = date?.trim()?.takeIf { DateTimeUtils.parseDateMillis(it) != null }
+        if (normalized == null) {
+            preferences.edit().remove(KEY_SEMESTER_START_DATE).apply()
+        } else {
+            preferences.edit().putString(KEY_SEMESTER_START_DATE, normalized).apply()
+        }
+    }
+
     private fun getPlanTime(key: String, defaultValue: String): String {
         return normalizePlanTime(preferences.getString(key, defaultValue).orEmpty(), defaultValue)
     }
@@ -164,6 +178,7 @@ class SettingsRepository(context: Context) {
         private const val KEY_FOCUS_PREVIOUS_DND_FILTER = "focus_previous_dnd_filter"
         private const val KEY_PLAN_EARLIEST_TIME = "plan_earliest_time"
         private const val KEY_PLAN_LATEST_TIME = "plan_latest_time"
+        private const val KEY_SEMESTER_START_DATE = "semester_start_date"
         private const val KEY_SECTION_TIME_SLOTS_JSON = "section_time_slots_json"
         private const val DEFAULT_DAILY_GOAL_MINUTES = 60
         private const val DEFAULT_WEATHER_CITY = "\u5317\u4eac"
