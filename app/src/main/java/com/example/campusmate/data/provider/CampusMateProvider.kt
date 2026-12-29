@@ -72,6 +72,10 @@ class CampusMateProvider : ContentProvider() {
             TASK_ATTACHMENT_ID -> CampusMateContract.TaskAttachments.CONTENT_ITEM_TYPE
             AI_MEMORIES -> CampusMateContract.AiMemories.CONTENT_TYPE
             AI_MEMORY_ID -> CampusMateContract.AiMemories.CONTENT_ITEM_TYPE
+            COURSE_MATERIALS -> CampusMateContract.CourseMaterials.CONTENT_TYPE
+            COURSE_MATERIAL_ID -> CampusMateContract.CourseMaterials.CONTENT_ITEM_TYPE
+            STUDY_FLASHCARDS -> CampusMateContract.StudyFlashcards.CONTENT_TYPE
+            STUDY_FLASHCARD_ID -> CampusMateContract.StudyFlashcards.CONTENT_ITEM_TYPE
             else -> throw IllegalArgumentException("Unknown URI: $uri")
         }
     }
@@ -159,6 +163,8 @@ class CampusMateProvider : ContentProvider() {
             STUDY_PLANS, STUDY_PLAN_ID -> CampusMateContract.StudyPlans.TABLE_NAME
             TASK_ATTACHMENTS, TASK_ATTACHMENT_ID -> CampusMateContract.TaskAttachments.TABLE_NAME
             AI_MEMORIES, AI_MEMORY_ID -> CampusMateContract.AiMemories.TABLE_NAME
+            COURSE_MATERIALS, COURSE_MATERIAL_ID -> CampusMateContract.CourseMaterials.TABLE_NAME
+            STUDY_FLASHCARDS, STUDY_FLASHCARD_ID -> CampusMateContract.StudyFlashcards.TABLE_NAME
             else -> throw IllegalArgumentException("Unknown URI match: $match")
         }
     }
@@ -174,7 +180,9 @@ class CampusMateProvider : ContentProvider() {
             WEATHER_CACHE_ID,
             STUDY_PLAN_ID,
             TASK_ATTACHMENT_ID,
-            AI_MEMORY_ID -> ContentUris.parseId(uri)
+            AI_MEMORY_ID,
+            COURSE_MATERIAL_ID,
+            STUDY_FLASHCARD_ID -> ContentUris.parseId(uri)
             else -> null
         }
     }
@@ -206,6 +214,8 @@ class CampusMateProvider : ContentProvider() {
             STUDY_PLANS -> CampusMateContract.StudyPlans.CONTENT_URI
             TASK_ATTACHMENTS -> CampusMateContract.TaskAttachments.CONTENT_URI
             AI_MEMORIES -> CampusMateContract.AiMemories.CONTENT_URI
+            COURSE_MATERIALS -> CampusMateContract.CourseMaterials.CONTENT_URI
+            STUDY_FLASHCARDS -> CampusMateContract.StudyFlashcards.CONTENT_URI
             else -> throw IllegalArgumentException("Not a collection match: $match")
         }
     }
@@ -220,7 +230,9 @@ class CampusMateProvider : ContentProvider() {
             match == WEATHER_CACHE ||
             match == STUDY_PLANS ||
             match == TASK_ATTACHMENTS ||
-            match == AI_MEMORIES
+            match == AI_MEMORIES ||
+            match == COURSE_MATERIALS ||
+            match == STUDY_FLASHCARDS
     }
 
     private fun notifyChange(uri: Uri) {
@@ -248,6 +260,10 @@ class CampusMateProvider : ContentProvider() {
         private const val TASK_ATTACHMENT_ID = 1001
         private const val AI_MEMORIES = 1100
         private const val AI_MEMORY_ID = 1101
+        private const val COURSE_MATERIALS = 1200
+        private const val COURSE_MATERIAL_ID = 1201
+        private const val STUDY_FLASHCARDS = 1300
+        private const val STUDY_FLASHCARD_ID = 1301
 
         private val uriMatcher = UriMatcher(UriMatcher.NO_MATCH).apply {
             addURI(CampusMateContract.AUTHORITY, CampusMateContract.PATH_COURSES, COURSES)
@@ -270,6 +286,10 @@ class CampusMateProvider : ContentProvider() {
             addURI(CampusMateContract.AUTHORITY, "${CampusMateContract.PATH_TASK_ATTACHMENTS}/#", TASK_ATTACHMENT_ID)
             addURI(CampusMateContract.AUTHORITY, CampusMateContract.PATH_AI_MEMORIES, AI_MEMORIES)
             addURI(CampusMateContract.AUTHORITY, "${CampusMateContract.PATH_AI_MEMORIES}/#", AI_MEMORY_ID)
+            addURI(CampusMateContract.AUTHORITY, CampusMateContract.PATH_COURSE_MATERIALS, COURSE_MATERIALS)
+            addURI(CampusMateContract.AUTHORITY, "${CampusMateContract.PATH_COURSE_MATERIALS}/#", COURSE_MATERIAL_ID)
+            addURI(CampusMateContract.AUTHORITY, CampusMateContract.PATH_STUDY_FLASHCARDS, STUDY_FLASHCARDS)
+            addURI(CampusMateContract.AUTHORITY, "${CampusMateContract.PATH_STUDY_FLASHCARDS}/#", STUDY_FLASHCARD_ID)
         }
     }
 }

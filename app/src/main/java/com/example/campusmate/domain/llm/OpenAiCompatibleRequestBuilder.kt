@@ -6,6 +6,8 @@ import org.json.JSONObject
 import java.util.Base64
 
 object OpenAiCompatibleRequestBuilder {
+    private const val MAX_HISTORY_MESSAGES = 12
+
     fun build(request: LlmGenerateRequest, config: LlmProviderConfig): LlmHttpRequest {
         return LlmHttpRequest(
             url = buildUrl(config.baseUrl),
@@ -23,20 +25,26 @@ object OpenAiCompatibleRequestBuilder {
             config.multimodalCapability
         )
         LlmInlineDataPolicy.requireValid(request.inlineData, effectiveCapability)
-        val userContent: Any = if (request.inlineData.isEmpty()) {
+        val userContent: Any = if (request.inlineData.isEmpty() && request.fileIds.isEmpty()) {
             request.userPrompt
         } else {
-            JSONArray()
-                .put(
+            JSONArray().apply {
+                request.fileIds.forEach { fileId ->
+                    put(
+                        JSONObject()
+                            .put("type", "file")
+                            .put("file_id", fileId.trim())
+                    )
+                }
+                put(
                     JSONObject()
                         .put("type", "text")
                         .put("text", request.userPrompt)
                 )
-                .apply {
-                    request.inlineData.forEach { item ->
-                        put(item.toDeepSeekImageContentPart())
-                    }
+                request.inlineData.forEach { item ->
+                    put(item.toDeepSeekImageContentPart())
                 }
+            }
         }
         val messages = JSONArray()
             .put(
@@ -44,6 +52,18 @@ object OpenAiCompatibleRequestBuilder {
                     .put("role", "system")
                     .put("content", LlmJsonPrompt.buildSystemPrompt(request))
             )
+            .apply {
+                request.history
+                    .filter { (it.role == "user" || it.role == "assistant") && it.content.isNotBlank() }
+                    .takeLast(MAX_HISTORY_MESSAGES)
+                    .forEach { msg ->
+                        put(
+                            JSONObject()
+                                .put("role", msg.role)
+                                .put("content", msg.content.trim())
+                        )
+                    }
+            }
             .put(
                 JSONObject()
                     .put("role", "user")
