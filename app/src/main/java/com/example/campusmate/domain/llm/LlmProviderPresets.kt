@@ -1,95 +1,83 @@
 package com.example.campusmate.domain.llm
 
 import com.example.campusmate.data.model.llm.LlmAuthHeaderType
+import com.example.campusmate.data.model.llm.LlmMultimodalCapability
 import com.example.campusmate.data.model.llm.LlmProviderPreset
 import com.example.campusmate.data.model.llm.LlmProviderType
 
+data class DeepSeekModelSpec(
+    val id: String,
+    val capability: LlmMultimodalCapability,
+    val supportsTemperature: Boolean = true,
+    val summary: String
+)
+
 object LlmProviderPresets {
     const val ID_DEEPSEEK = "deepseek"
-    const val ID_OPENAI = "openai"
-    const val ID_QWEN = "qwen"
-    const val ID_MOONSHOT = "moonshot"
-    const val ID_ZHIPU = "zhipu"
-    const val ID_MIMO = "mimo"
-    const val ID_GEMINI = "gemini"
-    const val ID_CUSTOM = "custom"
+    const val DISPLAY_NAME_DEEPSEEK = "DeepSeek"
+    const val DEFAULT_BASE_URL = "https://api.deepseek.com"
+    const val MODEL_FLASH = "deepseek-flash"
+    const val MODEL_V4_PRO = "deepseek-v4-pro"
+    const val MODEL_CHAT = "deepseek-chat"
+    const val MODEL_REASONER = "deepseek-reasoner"
+    const val DEFAULT_MODEL = MODEL_FLASH
 
-    val all: List<LlmProviderPreset> = listOf(
-        LlmProviderPreset(
-            id = ID_DEEPSEEK,
-            displayName = "DeepSeek",
-            providerType = LlmProviderType.OPENAI_COMPATIBLE,
-            baseUrl = "https://api.deepseek.com",
-            defaultModel = "deepseek-chat",
-            authHeaderType = LlmAuthHeaderType.BEARER_AUTHORIZATION,
-            notes = "OpenAI-compatible API"
+    val models: List<DeepSeekModelSpec> = listOf(
+        DeepSeekModelSpec(
+            id = MODEL_FLASH,
+            capability = LlmMultimodalCapability.IMAGE_INPUT,
+            supportsTemperature = true,
+            summary = "推荐：支持纯文本与图片（JPEG/PNG/WebP/GIF），不支持内联 PDF"
         ),
-        LlmProviderPreset(
-            id = ID_OPENAI,
-            displayName = "OpenAI",
-            providerType = LlmProviderType.OPENAI_COMPATIBLE,
-            baseUrl = "https://api.openai.com/v1",
-            defaultModel = "gpt-4.1-mini",
-            authHeaderType = LlmAuthHeaderType.BEARER_AUTHORIZATION,
-            notes = "OpenAI API"
+        DeepSeekModelSpec(
+            id = MODEL_V4_PRO,
+            capability = LlmMultimodalCapability.TEXT_ONLY,
+            supportsTemperature = true,
+            summary = "进阶推理模型：仅支持纯文本，不支持图片或 PDF"
         ),
-        LlmProviderPreset(
-            id = ID_QWEN,
-            displayName = "\u901a\u4e49\u5343\u95ee Qwen",
-            providerType = LlmProviderType.OPENAI_COMPATIBLE,
-            baseUrl = "https://dashscope.aliyuncs.com/compatible-mode/v1",
-            defaultModel = "qwen-plus",
-            authHeaderType = LlmAuthHeaderType.BEARER_AUTHORIZATION,
-            notes = "\u517c\u5bb9\u5730\u5740\u548c\u6a21\u578b\u540d\u8bf7\u4ee5\u7528\u6237\u63a7\u5236\u53f0\u4e3a\u51c6"
+        DeepSeekModelSpec(
+            id = MODEL_CHAT,
+            capability = LlmMultimodalCapability.TEXT_ONLY,
+            supportsTemperature = true,
+            summary = "兼容对话别名：默认按纯文本管理；需要识图请选 deepseek-flash"
         ),
-        LlmProviderPreset(
-            id = ID_MOONSHOT,
-            displayName = "Kimi / Moonshot",
-            providerType = LlmProviderType.OPENAI_COMPATIBLE,
-            baseUrl = "https://api.moonshot.cn/v1",
-            defaultModel = "kimi-latest",
-            authHeaderType = LlmAuthHeaderType.BEARER_AUTHORIZATION,
-            notes = "\u6a21\u578b\u540d\u8bf7\u4ee5\u7528\u6237\u63a7\u5236\u53f0\u4e3a\u51c6"
-        ),
-        LlmProviderPreset(
-            id = ID_ZHIPU,
-            displayName = "\u667a\u8c31 GLM",
-            providerType = LlmProviderType.OPENAI_COMPATIBLE,
-            baseUrl = "https://open.bigmodel.cn/api/paas/v4",
-            defaultModel = "glm-4-flash",
-            authHeaderType = LlmAuthHeaderType.BEARER_AUTHORIZATION,
-            notes = "\u517c\u5bb9\u5730\u5740\u548c\u6a21\u578b\u540d\u8bf7\u4ee5\u7528\u6237\u63a7\u5236\u53f0\u4e3a\u51c6"
-        ),
-        LlmProviderPreset(
-            id = ID_MIMO,
-            displayName = "\u5c0f\u7c73 MiMo",
-            providerType = LlmProviderType.OPENAI_COMPATIBLE,
-            baseUrl = "",
-            defaultModel = "mimo",
-            authHeaderType = LlmAuthHeaderType.BEARER_AUTHORIZATION,
-            notes = "\u8bf7\u6839\u636e\u5c0f\u7c73 MiMo \u5e73\u53f0\u6587\u6863\u586b\u5199 baseUrl \u548c model"
-        ),
-        LlmProviderPreset(
-            id = ID_GEMINI,
-            displayName = "Google Gemini",
-            providerType = LlmProviderType.GEMINI,
-            baseUrl = "https://generativelanguage.googleapis.com/v1beta",
-            defaultModel = "gemini-3.5-flash",
-            authHeaderType = LlmAuthHeaderType.X_GOOG_API_KEY,
-            notes = "Gemini generateContent API"
-        ),
-        LlmProviderPreset(
-            id = ID_CUSTOM,
-            displayName = "\u81ea\u5b9a\u4e49 OpenAI-Compatible",
-            providerType = LlmProviderType.CUSTOM_OPENAI_COMPATIBLE,
-            baseUrl = "",
-            defaultModel = "",
-            authHeaderType = LlmAuthHeaderType.BEARER_AUTHORIZATION,
-            notes = "\u7528\u6237\u81ea\u884c\u586b\u5199 baseUrl \u548c model"
+        DeepSeekModelSpec(
+            id = MODEL_REASONER,
+            capability = LlmMultimodalCapability.TEXT_ONLY,
+            supportsTemperature = false,
+            summary = "兼容推理别名：仅支持纯文本，接口忽略 temperature"
         )
     )
 
-    val default: LlmProviderPreset = requireNotNull(findById(ID_DEEPSEEK))
+    val deepSeek: LlmProviderPreset = LlmProviderPreset(
+        id = ID_DEEPSEEK,
+        displayName = DISPLAY_NAME_DEEPSEEK,
+        providerType = LlmProviderType.OPENAI_COMPATIBLE,
+        baseUrl = DEFAULT_BASE_URL,
+        defaultModel = DEFAULT_MODEL,
+        authHeaderType = LlmAuthHeaderType.BEARER_AUTHORIZATION,
+        notes = "DeepSeek OpenAI-Compatible Chat Completions API（Authorization: Bearer）"
+    )
+
+    val all: List<LlmProviderPreset> = listOf(deepSeek)
+
+    val default: LlmProviderPreset = deepSeek
 
     fun findById(id: String): LlmProviderPreset? = all.firstOrNull { it.id == id }
+
+    fun findModel(modelId: String): DeepSeekModelSpec? {
+        val normalized = modelId.trim()
+        return models.firstOrNull { it.id.equals(normalized, ignoreCase = true) }
+    }
+
+    fun resolveCapability(
+        modelId: String,
+        declaredCapability: LlmMultimodalCapability = LlmMultimodalCapability.TEXT_ONLY
+    ): LlmMultimodalCapability {
+        return findModel(modelId)?.capability ?: declaredCapability
+    }
+
+    fun supportsTemperature(modelId: String): Boolean {
+        return findModel(modelId)?.supportsTemperature ?: true
+    }
 }

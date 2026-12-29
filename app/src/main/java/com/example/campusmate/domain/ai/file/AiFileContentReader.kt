@@ -88,8 +88,7 @@ class AiFileContentReader(
                     content = content
                 )
             }
-            AiFileKind.IMAGE,
-            AiFileKind.PDF -> AiFileInput.Inline(
+            AiFileKind.IMAGE -> AiFileInput.Inline(
                 data = LlmInlineData(selectedFile.mimeType, bytes)
             )
         }

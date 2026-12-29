@@ -35,14 +35,12 @@ object AiFileInputPolicy {
             return when (normalizedMimeType) {
                 in textMimeTypes -> AiFileKind.TEXT
                 in imageMimeTypes -> AiFileKind.IMAGE
-                "application/pdf" -> AiFileKind.PDF
                 else -> null
             }
         }
         return when (extension(displayName)) {
             in textExtensions -> AiFileKind.TEXT
             in imageExtensions -> AiFileKind.IMAGE
-            "pdf" -> AiFileKind.PDF
             else -> null
         }
     }
@@ -52,7 +50,6 @@ object AiFileInputPolicy {
         val allowedForKind = when (kind) {
             AiFileKind.TEXT -> normalized in textMimeTypes
             AiFileKind.IMAGE -> normalized in imageMimeTypes
-            AiFileKind.PDF -> normalized == "application/pdf"
         }
         if (allowedForKind) return normalized
         return when (kind) {
@@ -70,7 +67,6 @@ object AiFileInputPolicy {
                 "gif" -> "image/gif"
                 else -> "image/jpeg"
             }
-            AiFileKind.PDF -> "application/pdf"
         }
     }
 
@@ -90,13 +86,6 @@ object AiFileInputPolicy {
             }
             AiFileKind.IMAGE -> when {
                 !capability.supportsMimeType("image/jpeg") ->
-                    AiFileInputError.CAPABILITY_MISMATCH
-                sizeBytes != null && sizeBytes > MAX_BINARY_BYTES ->
-                    AiFileInputError.BINARY_TOO_LARGE
-                else -> null
-            }
-            AiFileKind.PDF -> when {
-                !capability.supportsMimeType("application/pdf") ->
                     AiFileInputError.CAPABILITY_MISMATCH
                 sizeBytes != null && sizeBytes > MAX_BINARY_BYTES ->
                     AiFileInputError.BINARY_TOO_LARGE

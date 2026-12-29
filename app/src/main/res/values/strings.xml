@@ -596,7 +596,7 @@
 
 
     <string name="settings_llm_title">AI 辅助功能</string>
-    <string name="settings_llm_body">AI 辅助功能需要你填写自己的模型 API Key。CampusMate 不提供模型服务、不内置 API Key、不代理请求。API Key 由用户自行填写，仅保存在本机加密存储中。调用费用和数据处理规则以用户选择的模型服务商为准。只有在你主动使用对应功能时，完成任务所需的本地上下文或本次选择的文件内容才会发送给所选模型服务商。可以随时关闭能力开关或清空 API Key。</string>
+    <string name="settings_llm_body">AI 辅助功能当前仅对接 DeepSeek API，需要你填写自己的 DeepSeek API Key。CampusMate 不提供模型服务、不内置 API Key、不代理请求。API Key 仅保存在本机加密存储中；调用费用和数据处理规则以 DeepSeek 为准。只有在你主动使用对应功能时，完成任务所需的本地上下文或本次选择的文件内容才会发送给 DeepSeek。</string>
     <string name="settings_llm_enabled">启用 AI 辅助功能</string>
     <string name="settings_llm_schedule_parse">AI 辅助课表解析</string>
     <string name="settings_llm_task_parse">AI 辅助任务解析</string>
@@ -610,19 +610,15 @@
     <string name="teacher_lookup_consent_allow">允许并继续</string>
     <string name="teacher_contact_recreated">页面已重新创建。为避免重复付费查询，结果不自动恢复；可点击重试重新查询。</string>
     <string name="settings_llm_capabilities_title">能力开关</string>
-    <string name="settings_llm_provider_title">模型服务配置</string>
-    <string name="settings_llm_provider">模型服务商</string>
-    <string name="settings_llm_base_url">接口地址 Base URL</string>
-    <string name="settings_llm_model">模型名称 Model</string>
-    <string name="settings_llm_multimodal_capability">当前模型的输入能力（由你确认）</string>
-    <string name="settings_llm_multimodal_capability_help">不会按模型名自动推断；切换服务商或修改模型后会重置为仅文本。</string>
+    <string name="settings_llm_provider_title">DeepSeek 接口配置</string>
+    <string name="settings_llm_deepseek_notes">当前模型 %1$s：%2$s</string>
+    <string name="settings_llm_base_url">DeepSeek 接口地址 Base URL</string>
+    <string name="settings_llm_model">DeepSeek 模型名称</string>
+    <string name="settings_llm_multimodal_capability">当前模型输入模态</string>
+    <string name="settings_llm_multimodal_capability_help">官方 DeepSeek 模型自动匹配能力（deepseek-flash 支持图片，其余模型仅文本，均不支持内联 PDF）；自定义模型名默认仅文本。</string>
     <string name="settings_llm_multimodal_text_only">仅文本文件</string>
     <string name="settings_llm_multimodal_images">文本与图片</string>
-    <string name="settings_llm_multimodal_images_files">文本、图片与 PDF</string>
-    <string name="settings_llm_auth_header">Header 类型</string>
-    <string name="settings_llm_auth_bearer">Authorization: Bearer</string>
-    <string name="settings_llm_auth_google">x-goog-api-key</string>
-    <string name="settings_llm_api_key">API Key</string>
+    <string name="settings_llm_api_key">DeepSeek API Key</string>
     <string name="settings_llm_api_key_saved">已保存 API Key：%1$s</string>
     <string name="settings_llm_api_key_not_saved">未保存 API Key</string>
     <string name="settings_llm_temperature">随机性 temperature</string>
@@ -684,9 +680,8 @@
     <string name="ai_record_apply_failed">失败 %1$d 项</string>
     <string name="ai_file_intro">从一个文件中提取课程、任务、计划和学习要点。模型结果只会进入预览页，确认后才写入对应板块。</string>
     <string name="ai_file_privacy">发送范围：本次选择的文件，以及未来 7 天内最小化的课程名称、节次、任务标题和占用时间。不发送天气、学习历史、设置城市、教师、教室、任务描述、文件路径或原文件名。</string>
-    <string name="ai_file_support_text_only">当前由你声明为“仅文本”：支持 TXT、Markdown、CSV、JSON、HTML 和 XML，单个文本最多 256 KiB。</string>
-    <string name="ai_file_support_images">当前由你声明为“文本与图片”：另支持 JPEG、PNG、WebP 和 GIF，单个图片最多 8 MiB。</string>
-    <string name="ai_file_support_images_pdf">当前由你声明为“文本、图片与 PDF”：另支持 PDF，单个二进制文件最多 8 MiB。</string>
+    <string name="ai_file_support_text_only">当前模型（%1$s）仅支持文本文件：TXT、Markdown、CSV、JSON、HTML、XML（最多 256 KiB）；不支持图片或 PDF。</string>
+    <string name="ai_file_support_images">当前模型（%1$s）支持文本与图片：另支持 JPEG、PNG、WebP、GIF（单图最多 8 MiB）；DeepSeek 对话接口不支持内联 PDF。</string>
     <string name="ai_file_choose">选择文件</string>
     <string name="ai_file_analyze">分析并发送</string>
     <string name="ai_file_open_settings">AI 设置</string>

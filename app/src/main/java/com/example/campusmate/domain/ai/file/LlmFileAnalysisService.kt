@@ -7,6 +7,7 @@ import com.example.campusmate.domain.llm.LlmClient
 import com.example.campusmate.domain.llm.LlmClientFactory
 import com.example.campusmate.domain.llm.LlmGenerateResult
 import com.example.campusmate.domain.llm.LlmInlineDataPolicy
+import com.example.campusmate.domain.llm.LlmProviderPresets
 import com.example.campusmate.domain.llm.LlmSettingsSource
 
 class LlmFileAnalysisService(
@@ -87,10 +88,14 @@ class LlmFileAnalysisService(
                     AiFileInputPolicy.resolveKind(input.mimeType, "") == AiFileKind.TEXT
             }
             is AiFileInput.Inline -> {
+                val effectiveCapability = LlmProviderPresets.resolveCapability(
+                    config.model,
+                    config.multimodalCapability
+                )
                 LlmInlineDataPolicy.validate(
-                        listOf(input.data),
-                        config.multimodalCapability
-                    ) == null
+                    listOf(input.data),
+                    effectiveCapability
+                ) == null
             }
         }
     }

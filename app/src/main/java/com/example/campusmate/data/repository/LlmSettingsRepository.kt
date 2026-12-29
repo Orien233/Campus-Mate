@@ -10,6 +10,7 @@ import com.example.campusmate.data.model.llm.LlmProviderConfig
 import com.example.campusmate.data.model.llm.LlmProviderType
 import com.example.campusmate.data.model.llm.LlmScheduleParseMode
 import com.example.campusmate.domain.import_.LlmScheduleParseSettingsSource
+import com.example.campusmate.domain.llm.LlmProviderPresets
 
 /** SharedPreferences-backed LLM settings with encrypted local API key storage. */
 class LlmSettingsRepository(context: Context) : LlmScheduleParseSettingsSource {
@@ -31,6 +32,18 @@ class LlmSettingsRepository(context: Context) : LlmScheduleParseSettingsSource {
 
     override fun getConfig(): LlmProviderConfig {
         val default = LlmProviderConfig()
+        val storedModel = preferences.getString(KEY_MODEL, default.model)
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+            ?: default.model
+        val storedBaseUrl = preferences.getString(KEY_BASE_URL, default.baseUrl)
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+            ?: default.baseUrl
+        val storedCapability = preferences.getEnum(
+            KEY_MULTIMODAL_CAPABILITY,
+            LlmMultimodalCapability.TEXT_ONLY
+        )
         return LlmProviderConfig(
             enabled = preferences.getBoolean(KEY_ENABLED, default.enabled),
             scheduleParseEnabled = preferences.getBoolean(KEY_SCHEDULE_PARSE_ENABLED, default.scheduleParseEnabled),
@@ -48,18 +61,17 @@ class LlmSettingsRepository(context: Context) : LlmScheduleParseSettingsSource {
                 KEY_TEACHER_LOOKUP_ENABLED,
                 default.teacherLookupEnabled
             ),
-            multimodalCapability = preferences.getEnum(
-                KEY_MULTIMODAL_CAPABILITY,
-                default.multimodalCapability
+            multimodalCapability = LlmProviderPresets.resolveCapability(
+                storedModel,
+                storedCapability
             ),
             scheduleParseMode = preferences.getEnum(KEY_SCHEDULE_PARSE_MODE, default.scheduleParseMode),
-            providerPresetId = preferences.getString(KEY_PROVIDER_PRESET_ID, default.providerPresetId)
-                ?: default.providerPresetId,
-            providerType = preferences.getEnum(KEY_PROVIDER_TYPE, default.providerType),
-            displayName = preferences.getString(KEY_DISPLAY_NAME, default.displayName) ?: default.displayName,
-            baseUrl = preferences.getString(KEY_BASE_URL, default.baseUrl) ?: default.baseUrl,
-            model = preferences.getString(KEY_MODEL, default.model) ?: default.model,
-            authHeaderType = preferences.getEnum(KEY_AUTH_HEADER_TYPE, default.authHeaderType),
+            providerPresetId = LlmProviderPresets.ID_DEEPSEEK,
+            providerType = LlmProviderType.OPENAI_COMPATIBLE,
+            displayName = LlmProviderPresets.DISPLAY_NAME_DEEPSEEK,
+            baseUrl = storedBaseUrl,
+            model = storedModel,
+            authHeaderType = LlmAuthHeaderType.BEARER_AUTHORIZATION,
             temperature = preferences.getFloat(KEY_TEMPERATURE, default.temperature),
             timeoutMillis = preferences.getInt(KEY_TIMEOUT_MILLIS, default.timeoutMillis),
             maxOutputTokens = preferences.getInt(KEY_MAX_OUTPUT_TOKENS, default.maxOutputTokens)
@@ -67,6 +79,12 @@ class LlmSettingsRepository(context: Context) : LlmScheduleParseSettingsSource {
     }
 
     fun saveConfig(config: LlmProviderConfig) {
+        val normalizedModel = config.model.trim().ifBlank { LlmProviderPresets.DEFAULT_MODEL }
+        val normalizedBaseUrl = config.baseUrl.trim().ifBlank { LlmProviderPresets.DEFAULT_BASE_URL }
+        val effectiveCapability = LlmProviderPresets.resolveCapability(
+            normalizedModel,
+            config.multimodalCapability
+        )
         preferences.edit()
             .putBoolean(KEY_ENABLED, config.enabled)
             .putBoolean(KEY_SCHEDULE_PARSE_ENABLED, config.scheduleParseEnabled)
@@ -75,14 +93,14 @@ class LlmSettingsRepository(context: Context) : LlmScheduleParseSettingsSource {
             .putBoolean(KEY_DASHBOARD_ADVICE_ENABLED, config.dashboardAdviceEnabled)
             .putBoolean(KEY_FILE_ANALYSIS_ENABLED, config.fileAnalysisEnabled)
             .putBoolean(KEY_TEACHER_LOOKUP_ENABLED, config.teacherLookupEnabled)
-            .putString(KEY_MULTIMODAL_CAPABILITY, config.multimodalCapability.name)
+            .putString(KEY_MULTIMODAL_CAPABILITY, effectiveCapability.name)
             .putString(KEY_SCHEDULE_PARSE_MODE, config.scheduleParseMode.name)
-            .putString(KEY_PROVIDER_PRESET_ID, config.providerPresetId)
-            .putString(KEY_PROVIDER_TYPE, config.providerType.name)
-            .putString(KEY_DISPLAY_NAME, config.displayName)
-            .putString(KEY_BASE_URL, config.baseUrl.trim())
-            .putString(KEY_MODEL, config.model.trim())
-            .putString(KEY_AUTH_HEADER_TYPE, config.authHeaderType.name)
+            .putString(KEY_PROVIDER_PRESET_ID, LlmProviderPresets.ID_DEEPSEEK)
+            .putString(KEY_PROVIDER_TYPE, LlmProviderType.OPENAI_COMPATIBLE.name)
+            .putString(KEY_DISPLAY_NAME, LlmProviderPresets.DISPLAY_NAME_DEEPSEEK)
+            .putString(KEY_BASE_URL, normalizedBaseUrl)
+            .putString(KEY_MODEL, normalizedModel)
+            .putString(KEY_AUTH_HEADER_TYPE, LlmAuthHeaderType.BEARER_AUTHORIZATION.name)
             .putFloat(KEY_TEMPERATURE, config.temperature)
             .putInt(KEY_TIMEOUT_MILLIS, config.timeoutMillis)
             .putInt(KEY_MAX_OUTPUT_TOKENS, config.maxOutputTokens)
