@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.DatePickerDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -13,10 +14,13 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.example.campusmate.R
 import com.example.campusmate.data.model.StudyTask
+import com.example.campusmate.data.repository.BackupArchiveRepository
 import com.example.campusmate.data.repository.DashboardAdviceCacheRepository
 import com.example.campusmate.data.repository.DataMaintenanceRepository
 import com.example.campusmate.data.repository.SettingsRepository
 import com.example.campusmate.data.repository.TaskRepository
+import com.example.campusmate.domain.backup.BackupArchiveException
+import com.example.campusmate.domain.backup.BackupBundle
 import com.example.campusmate.domain.reminder.AlarmReminderScheduler
 import com.example.campusmate.domain.schedule.SemesterWeekCalculator
 import com.example.campusmate.domain.weather.WeatherLocationResolver
@@ -41,6 +45,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
     private lateinit var taskRepository: TaskRepository
     private lateinit var reminderScheduler: AlarmReminderScheduler
     private lateinit var dataMaintenanceRepository: DataMaintenanceRepository
+    private lateinit var backupArchiveRepository: BackupArchiveRepository
     private lateinit var dashboardAdviceCacheRepository: DashboardAdviceCacheRepository
     private lateinit var llmSettingsUiBinder: LlmSettingsUiBinder
 
@@ -87,12 +92,23 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             }
         }
 
+    private val exportBackupLauncher =
+        registerForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+            uri?.let(::exportBackupToUri)
+        }
+
+    private val importBackupLauncher =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            uri?.let(::inspectBackupUri)
+        }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         settingsRepository = SettingsRepository(requireContext())
         taskRepository = TaskRepository(requireContext())
         reminderScheduler = AlarmReminderScheduler(requireContext())
         dataMaintenanceRepository = DataMaintenanceRepository(requireContext())
+        backupArchiveRepository = BackupArchiveRepository(requireContext())
         dashboardAdviceCacheRepository = DashboardAdviceCacheRepository(requireContext())
 
         bindViews(view)
@@ -255,6 +271,14 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
                 )
             )
         }
+        view.findViewById<MaterialButton>(R.id.exportBackupButton).setOnClickListener {
+            val timestamp = java.text.SimpleDateFormat("yyyyMMdd_HHmm", java.util.Locale.US)
+                .format(java.util.Date(DateTimeUtils.nowMillis()))
+            exportBackupLauncher.launch("campusmate_backup_$timestamp.zip")
+        }
+        view.findViewById<MaterialButton>(R.id.importBackupButton).setOnClickListener {
+            importBackupLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
+        }
         view.findViewById<MaterialButton>(R.id.clearDataButton).setOnClickListener {
             confirmClearData()
         }
@@ -380,6 +404,123 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             return
         }
         openSystemSettings(PermissionUtils.appNotificationSettingsIntent(requireContext()))
+    }
+
+    private fun exportBackupToUri(uri: Uri) {
+        val resolver = requireContext().applicationContext.contentResolver
+        val appVersion = runCatching {
+            requireContext().packageManager.getPackageInfo(requireContext().packageName, 0).versionName ?: "1.0"
+        }.getOrDefault("1.0")
+        viewLifecycleOwner.lifecycleScope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                runCatching {
+                    val out = resolver.openOutputStream(uri)
+                        ?: throw IllegalStateException("无法打开目标文件")
+                    out.use { stream ->
+                        backupArchiveRepository.exportToStream(stream, appVersion)
+                    }
+                }
+            }
+            if (!isAdded) return@launch
+            outcome.onSuccess { manifest ->
+                showMessage(
+                    getString(
+                        R.string.settings_backup_export_success,
+                        manifest.counts.totalRecords
+                    )
+                )
+            }.onFailure {
+                showMessage(getString(R.string.settings_backup_export_failed))
+            }
+        }
+    }
+
+    private fun inspectBackupUri(uri: Uri) {
+        val resolver = requireContext().applicationContext.contentResolver
+        viewLifecycleOwner.lifecycleScope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                runCatching {
+                    val input = resolver.openInputStream(uri)
+                        ?: throw IllegalStateException("无法读取所选备份文件")
+                    input.use { stream ->
+                        backupArchiveRepository.inspectFromStream(stream)
+                    }
+                }
+            }
+            if (!isAdded) return@launch
+            outcome.onSuccess { bundle ->
+                showRestorePreviewDialog(bundle)
+            }.onFailure { error ->
+                val detail = (error as? BackupArchiveException)?.message
+                    ?: getString(R.string.settings_backup_import_invalid)
+                showMessage(detail)
+            }
+        }
+    }
+
+    private fun showRestorePreviewDialog(bundle: BackupBundle) {
+        val counts = bundle.actualCounts()
+        val exportedTime = if (bundle.manifest.exportedAt > 0L) {
+            DateTimeUtils.formatDateTime(bundle.manifest.exportedAt)
+        } else {
+            getString(R.string.settings_backup_time_unknown)
+        }
+        val summary = buildString {
+            append(
+                getString(
+                    R.string.settings_backup_restore_preview_message,
+                    exportedTime,
+                    counts.courses,
+                    counts.tasks,
+                    counts.plans,
+                    counts.studyRecords,
+                    counts.contacts,
+                    counts.aiMemories,
+                    counts.courseMaterials,
+                    counts.studyFlashcards,
+                    counts.totalRecords
+                )
+            )
+            if (bundle.warnings.isNotEmpty()) {
+                append("\n\n")
+                append(bundle.warnings.take(4).joinToString("\n") { "• $it" })
+            }
+        }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.settings_backup_restore_preview_title)
+            .setMessage(summary)
+            .setNegativeButton(R.string.action_cancel, null)
+            .setPositiveButton(R.string.settings_backup_restore_confirm) { _, _ ->
+                performRestore(bundle)
+            }
+            .show()
+    }
+
+    private fun performRestore(bundle: BackupBundle) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                runCatching {
+                    cancelAllTaskReminders()
+                    val restored = backupArchiveRepository.restoreBundle(bundle)
+                    val scheduled = rescheduleFutureReminders()
+                    restored to scheduled
+                }
+            }
+            if (!isAdded) return@launch
+            outcome.onSuccess { (restored, scheduled) ->
+                bindCurrentSettings()
+                refreshPermissionStatus()
+                showMessage(
+                    getString(
+                        R.string.settings_backup_restore_success,
+                        restored.totalRecords,
+                        scheduled
+                    )
+                )
+            }.onFailure {
+                showMessage(getString(R.string.settings_backup_restore_failed))
+            }
+        }
     }
 
     private fun confirmClearData() {
