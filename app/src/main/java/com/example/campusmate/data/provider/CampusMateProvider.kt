@@ -62,8 +62,6 @@ class CampusMateProvider : ContentProvider() {
             STUDY_RECORD_ID -> CampusMateContract.StudyRecords.CONTENT_ITEM_TYPE
             IMPORT_LOGS -> CampusMateContract.ImportLogs.CONTENT_TYPE
             IMPORT_LOG_ID -> CampusMateContract.ImportLogs.CONTENT_ITEM_TYPE
-            USER_PROFILE -> CampusMateContract.UserProfile.CONTENT_TYPE
-            USER_PROFILE_ID -> CampusMateContract.UserProfile.CONTENT_ITEM_TYPE
             STUDY_BUDDIES -> CampusMateContract.StudyBuddies.CONTENT_TYPE
             STUDY_BUDDY_ID -> CampusMateContract.StudyBuddies.CONTENT_ITEM_TYPE
             WEATHER_CACHE -> CampusMateContract.WeatherCache.CONTENT_TYPE
@@ -156,7 +154,6 @@ class CampusMateProvider : ContentProvider() {
             FOCUS_SESSIONS, FOCUS_SESSION_ID -> CampusMateContract.FocusSessions.TABLE_NAME
             STUDY_RECORDS, STUDY_RECORD_ID -> CampusMateContract.StudyRecords.TABLE_NAME
             IMPORT_LOGS, IMPORT_LOG_ID -> CampusMateContract.ImportLogs.TABLE_NAME
-            USER_PROFILE, USER_PROFILE_ID -> CampusMateContract.UserProfile.TABLE_NAME
             STUDY_BUDDIES, STUDY_BUDDY_ID -> CampusMateContract.StudyBuddies.TABLE_NAME
             WEATHER_CACHE, WEATHER_CACHE_ID -> CampusMateContract.WeatherCache.TABLE_NAME
             STUDY_PLANS, STUDY_PLAN_ID -> CampusMateContract.StudyPlans.TABLE_NAME
@@ -173,7 +170,6 @@ class CampusMateProvider : ContentProvider() {
             FOCUS_SESSION_ID,
             STUDY_RECORD_ID,
             IMPORT_LOG_ID,
-            USER_PROFILE_ID,
             STUDY_BUDDY_ID,
             WEATHER_CACHE_ID,
             STUDY_PLAN_ID,
@@ -205,7 +201,6 @@ class CampusMateProvider : ContentProvider() {
             FOCUS_SESSIONS -> CampusMateContract.FocusSessions.CONTENT_URI
             STUDY_RECORDS -> CampusMateContract.StudyRecords.CONTENT_URI
             IMPORT_LOGS -> CampusMateContract.ImportLogs.CONTENT_URI
-            USER_PROFILE -> CampusMateContract.UserProfile.CONTENT_URI
             STUDY_BUDDIES -> CampusMateContract.StudyBuddies.CONTENT_URI
             WEATHER_CACHE -> CampusMateContract.WeatherCache.CONTENT_URI
             STUDY_PLANS -> CampusMateContract.StudyPlans.CONTENT_URI
@@ -221,7 +216,6 @@ class CampusMateProvider : ContentProvider() {
             match == FOCUS_SESSIONS ||
             match == STUDY_RECORDS ||
             match == IMPORT_LOGS ||
-            match == USER_PROFILE ||
             match == STUDY_BUDDIES ||
             match == WEATHER_CACHE ||
             match == STUDY_PLANS ||
@@ -244,8 +238,6 @@ class CampusMateProvider : ContentProvider() {
         private const val STUDY_RECORD_ID = 401
         private const val IMPORT_LOGS = 500
         private const val IMPORT_LOG_ID = 501
-        private const val USER_PROFILE = 600
-        private const val USER_PROFILE_ID = 601
         private const val STUDY_BUDDIES = 700
         private const val STUDY_BUDDY_ID = 701
         private const val WEATHER_CACHE = 800
@@ -268,8 +260,6 @@ class CampusMateProvider : ContentProvider() {
             addURI(CampusMateContract.AUTHORITY, "${CampusMateContract.PATH_STUDY_RECORDS}/#", STUDY_RECORD_ID)
             addURI(CampusMateContract.AUTHORITY, CampusMateContract.PATH_IMPORT_LOGS, IMPORT_LOGS)
             addURI(CampusMateContract.AUTHORITY, "${CampusMateContract.PATH_IMPORT_LOGS}/#", IMPORT_LOG_ID)
-            addURI(CampusMateContract.AUTHORITY, CampusMateContract.PATH_USER_PROFILE, USER_PROFILE)
-            addURI(CampusMateContract.AUTHORITY, "${CampusMateContract.PATH_USER_PROFILE}/#", USER_PROFILE_ID)
             addURI(CampusMateContract.AUTHORITY, CampusMateContract.PATH_STUDY_BUDDIES, STUDY_BUDDIES)
             addURI(CampusMateContract.AUTHORITY, "${CampusMateContract.PATH_STUDY_BUDDIES}/#", STUDY_BUDDY_ID)
             addURI(CampusMateContract.AUTHORITY, CampusMateContract.PATH_WEATHER_CACHE, WEATHER_CACHE)

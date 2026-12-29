@@ -13,7 +13,6 @@ class DataMaintenanceRepository(context: Context) {
         val attachmentCount = resolver.delete(CampusMateContract.TaskAttachments.CONTENT_URI, null, null)
         val weatherCount = resolver.delete(CampusMateContract.WeatherCache.CONTENT_URI, null, null)
         val buddyCount = resolver.delete(CampusMateContract.StudyBuddies.CONTENT_URI, null, null)
-        val profileCount = resolver.delete(CampusMateContract.UserProfile.CONTENT_URI, null, null)
         val studyRecordCount = resolver.delete(CampusMateContract.StudyRecords.CONTENT_URI, null, null)
         val focusSessionCount = resolver.delete(CampusMateContract.FocusSessions.CONTENT_URI, null, null)
         val importLogCount = resolver.delete(CampusMateContract.ImportLogs.CONTENT_URI, null, null)
@@ -25,7 +24,6 @@ class DataMaintenanceRepository(context: Context) {
             focusSessionCount = focusSessionCount,
             studyRecordCount = studyRecordCount,
             importLogCount = importLogCount,
-            profileCount = profileCount,
             buddyCount = buddyCount,
             weatherCount = weatherCount,
             planCount = planCount,
@@ -41,7 +39,6 @@ data class DataClearResult(
     val focusSessionCount: Int,
     val studyRecordCount: Int,
     val importLogCount: Int,
-    val profileCount: Int = 0,
     val buddyCount: Int = 0,
     val weatherCount: Int = 0,
     val planCount: Int = 0,
@@ -49,5 +46,5 @@ data class DataClearResult(
     val memoryCount: Int = 0
 ) {
     val totalCount: Int
-        get() = courseCount + taskCount + focusSessionCount + studyRecordCount + importLogCount + profileCount + buddyCount + weatherCount + planCount + attachmentCount + memoryCount
+        get() = courseCount + taskCount + focusSessionCount + studyRecordCount + importLogCount + buddyCount + weatherCount + planCount + attachmentCount + memoryCount
 }

@@ -7,9 +7,8 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.campusmate.R
 import com.example.campusmate.data.model.StudyBuddy
-import com.example.campusmate.ui.profile.ProfileUiFormatter
 
-/** RecyclerView adapter for saved study buddies. */
+/** RecyclerView adapter for saved contacts. */
 class BuddyAdapter(
     private val onBuddyClick: (StudyBuddy) -> Unit
 ) : RecyclerView.Adapter<BuddyAdapter.BuddyViewHolder>() {
@@ -39,10 +38,10 @@ class BuddyAdapter(
 
         fun bind(buddy: StudyBuddy) {
             nameText.text = buddy.nickname
-            schoolText.text = ProfileUiFormatter.schoolLine(buddy.school, buddy.major, buddy.grade)
+            schoolText.text = BuddyUiFormatter.schoolLine(buddy.school, buddy.major, buddy.grade)
             metaText.text = itemView.context.getString(
                 R.string.buddy_added_from,
-                ProfileUiFormatter.sourceLabel(itemView.context, buddy.source)
+                BuddyUiFormatter.sourceLabel(itemView.context, buddy.source)
             )
             itemView.setOnClickListener { onBuddyClick(buddy) }
         }

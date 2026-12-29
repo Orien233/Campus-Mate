@@ -14,7 +14,6 @@ import com.example.campusmate.data.model.StudyBuddy
 import com.example.campusmate.data.repository.CourseRepository
 import com.example.campusmate.data.repository.LlmSettingsRepository
 import com.example.campusmate.data.repository.StudyBuddyRepository
-import com.example.campusmate.data.repository.UserProfileRepository
 import com.example.campusmate.domain.ai.teacher.TeacherContactCandidate
 import com.example.campusmate.domain.ai.teacher.TeacherContactDiscoveryService
 import com.example.campusmate.domain.ai.teacher.TeacherContactDuplicatePolicy
@@ -130,7 +129,7 @@ class TeacherContactPreviewActivity : AppCompatActivity() {
                 val courses = requestedCourseIds.mapNotNull(courseRepository::getCourseById)
                 val seeds = TeacherLookupLaunchPolicy.buildSeeds(
                     courses.map { TeacherLookupCourseInput(it.name, it.teacher) },
-                    UserProfileRepository(applicationContext).getProfile()?.school
+                    null
                 )
                 if (seeds.isEmpty()) {
                     return@runInterruptible DiscoveryOutcome.NoValidCourses

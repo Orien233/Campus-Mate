@@ -1,6 +1,6 @@
 package com.example.campusmate.data.model
 
-/** A local contact confirmed from QR, manual entry, or public teacher lookup. */
+/** A local contact confirmed from public teacher lookup or manual entry. */
 data class StudyBuddy(
     val id: Long = 0L,
     val nickname: String,
@@ -11,12 +11,11 @@ data class StudyBuddy(
     val url: String? = null,
     val email: String? = null,
     val phone: String? = null,
-    val source: Int = SOURCE_QR,
+    val source: Int = SOURCE_AI_TEACHER,
     val addedAt: Long = 0L,
     val note: String? = null
 ) {
     companion object {
-        const val SOURCE_QR = 0
         const val SOURCE_MANUAL = 1
         const val SOURCE_AI_TEACHER = 2
     }

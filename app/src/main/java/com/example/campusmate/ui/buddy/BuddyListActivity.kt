@@ -10,14 +10,12 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.campusmate.R
 import com.example.campusmate.data.repository.StudyBuddyRepository
-import com.example.campusmate.ui.profile.ScanQrActivity
 import com.google.android.material.appbar.MaterialToolbar
-import com.google.android.material.floatingactionbutton.FloatingActionButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Lists confirmed study buddies and links to QR scanning. */
+/** Lists confirmed contacts saved from public teacher lookup. */
 class BuddyListActivity : AppCompatActivity() {
     private lateinit var repository: StudyBuddyRepository
     private lateinit var adapter: BuddyAdapter
@@ -31,9 +29,6 @@ class BuddyListActivity : AppCompatActivity() {
 
         setupToolbar()
         setupList()
-        findViewById<FloatingActionButton>(R.id.scanBuddyFab).setOnClickListener {
-            startActivity(Intent(this, ScanQrActivity::class.java))
-        }
     }
 
     override fun onResume() {

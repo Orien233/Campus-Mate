@@ -7,14 +7,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-    <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-
-    <uses-feature
-        android:name="android.hardware.camera"
-        android:required="false" />
 
     <application
         android:name=".app.CampusMateApplication"
@@ -65,22 +60,6 @@
             android:theme="@style/Theme.CampusMate" />
         <activity
             android:name=".ui.buddy.BuddyListActivity"
-            android:exported="false"
-            android:theme="@style/Theme.CampusMate" />
-        <activity
-            android:name=".ui.profile.ScanQrActivity"
-            android:exported="false"
-            android:theme="@style/Theme.CampusMate" />
-        <activity
-            android:name=".ui.profile.StudyCardActivity"
-            android:exported="false"
-            android:theme="@style/Theme.CampusMate" />
-        <activity
-            android:name=".ui.profile.EditProfileActivity"
-            android:exported="false"
-            android:theme="@style/Theme.CampusMate" />
-        <activity
-            android:name=".ui.profile.ProfileActivity"
             android:exported="false"
             android:theme="@style/Theme.CampusMate" />
         <activity

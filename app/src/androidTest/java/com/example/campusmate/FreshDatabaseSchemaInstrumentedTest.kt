@@ -27,13 +27,11 @@ class FreshDatabaseSchemaInstrumentedTest {
                 }
             }.filterNot { it.startsWith("sqlite_") }.toSet()
             assertEquals(setOf("courses", "study_tasks", "focus_sessions", "study_records",
-                "import_logs", "user_profile", "study_buddies", "weather_cache", "study_plans",
+                "import_logs", "study_buddies", "weather_cache", "study_plans",
                 "task_attachments", "ai_memories"), tables)
-            listOf("user_profile", "study_buddies").forEach { table ->
-                val columns = columns(db, table)
-                assertTrue(columns.contains("url"))
-                assertFalse(columns.contains("github"))
-            }
+            val buddyColumns = columns(db, "study_buddies")
+            assertTrue(buddyColumns.contains("url"))
+            assertFalse(buddyColumns.contains("github"))
             assertEquals(
                 setOf("_id", "category", "content", "is_enabled", "is_pinned",
                     "expires_at", "created_at", "updated_at"),
