@@ -19,6 +19,8 @@ object CampusMateContract {
     const val PATH_STUDY_PLANS = "study_plans"
     const val PATH_TASK_ATTACHMENTS = "task_attachments"
     const val PATH_AI_MEMORIES = "ai_memories"
+    const val PATH_COURSE_MATERIALS = "course_materials"
+    const val PATH_STUDY_FLASHCARDS = "study_flashcards"
 
     object Courses : BaseColumns {
         const val TABLE_NAME = "courses"
@@ -258,6 +260,44 @@ object CampusMateContract {
         const val CATEGORY_HABIT = 2
         const val CATEGORY_CONSTRAINT = 3
         const val CATEGORY_OTHER = 4
+
+        fun buildItemUri(id: Long): Uri = CONTENT_URI.buildUpon().appendPath(id.toString()).build()
+    }
+
+    object CourseMaterials : BaseColumns {
+        const val TABLE_NAME = "course_materials"
+        val CONTENT_URI: Uri = BASE_CONTENT_URI.buildUpon().appendPath(PATH_COURSE_MATERIALS).build()
+        const val CONTENT_TYPE = "vnd.android.cursor.dir/vnd.$AUTHORITY.$PATH_COURSE_MATERIALS"
+        const val CONTENT_ITEM_TYPE = "vnd.android.cursor.item/vnd.$AUTHORITY.$PATH_COURSE_MATERIALS"
+
+        const val COLUMN_COURSE_ID = "course_id"
+        const val COLUMN_TITLE = "title"
+        const val COLUMN_MIME_TYPE = "mime_type"
+        const val COLUMN_FILE_SIZE_BYTES = "file_size_bytes"
+        const val COLUMN_DEEPSEEK_FILE_ID = "deepseek_file_id"
+        const val COLUMN_PARSE_PURPOSE = "parse_purpose"
+        const val COLUMN_SUMMARY = "summary"
+        const val COLUMN_CREATED_AT = "created_at"
+
+        fun buildItemUri(id: Long): Uri = CONTENT_URI.buildUpon().appendPath(id.toString()).build()
+    }
+
+    object StudyFlashcards : BaseColumns {
+        const val TABLE_NAME = "study_flashcards"
+        val CONTENT_URI: Uri = BASE_CONTENT_URI.buildUpon().appendPath(PATH_STUDY_FLASHCARDS).build()
+        const val CONTENT_TYPE = "vnd.android.cursor.dir/vnd.$AUTHORITY.$PATH_STUDY_FLASHCARDS"
+        const val CONTENT_ITEM_TYPE = "vnd.android.cursor.item/vnd.$AUTHORITY.$PATH_STUDY_FLASHCARDS"
+
+        const val COLUMN_COURSE_ID = "course_id"
+        const val COLUMN_MATERIAL_ID = "material_id"
+        const val COLUMN_FRONT = "front"
+        const val COLUMN_BACK = "back"
+        const val COLUMN_INTERVAL_DAYS = "interval_days"
+        const val COLUMN_EASE_FACTOR = "ease_factor"
+        const val COLUMN_REPETITIONS = "repetitions"
+        const val COLUMN_NEXT_REVIEW_AT = "next_review_at"
+        const val COLUMN_LAST_REVIEWED_AT = "last_reviewed_at"
+        const val COLUMN_CREATED_AT = "created_at"
 
         fun buildItemUri(id: Long): Uri = CONTENT_URI.buildUpon().appendPath(id.toString()).build()
     }

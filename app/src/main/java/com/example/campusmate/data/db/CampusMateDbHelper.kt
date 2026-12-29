@@ -20,6 +20,8 @@ class CampusMateDbHelper(context: Context) :
         db.execSQL(SQL_CREATE_STUDY_PLANS)
         db.execSQL(SQL_CREATE_TASK_ATTACHMENTS)
         db.execSQL(SQL_CREATE_AI_MEMORIES)
+        db.execSQL(SQL_CREATE_COURSE_MATERIALS)
+        db.execSQL(SQL_CREATE_STUDY_FLASHCARDS)
         db.execSQL(SQL_INDEX_COURSES_TIME)
         db.execSQL(SQL_INDEX_TASKS_COURSE)
         db.execSQL(SQL_INDEX_TASKS_DUE)
@@ -31,6 +33,8 @@ class CampusMateDbHelper(context: Context) :
         db.execSQL(SQL_INDEX_PLANS_STATUS)
         db.execSQL(SQL_INDEX_ATTACHMENTS_TASK)
         db.execSQL(SQL_INDEX_AI_MEMORIES_ACTIVE)
+        db.execSQL(SQL_INDEX_COURSE_MATERIALS_COURSE)
+        db.execSQL(SQL_INDEX_STUDY_FLASHCARDS_REVIEW)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -196,6 +200,36 @@ class CampusMateDbHelper(context: Context) :
             )
         """
 
+        private const val SQL_CREATE_COURSE_MATERIALS = """
+            CREATE TABLE IF NOT EXISTS course_materials (
+                _id INTEGER PRIMARY KEY AUTOINCREMENT,
+                course_id INTEGER NOT NULL,
+                title TEXT NOT NULL,
+                mime_type TEXT NOT NULL,
+                file_size_bytes INTEGER NOT NULL DEFAULT 0,
+                deepseek_file_id TEXT NOT NULL,
+                parse_purpose TEXT NOT NULL,
+                summary TEXT,
+                created_at INTEGER NOT NULL
+            )
+        """
+
+        private const val SQL_CREATE_STUDY_FLASHCARDS = """
+            CREATE TABLE IF NOT EXISTS study_flashcards (
+                _id INTEGER PRIMARY KEY AUTOINCREMENT,
+                course_id INTEGER NOT NULL,
+                material_id INTEGER,
+                front TEXT NOT NULL,
+                back TEXT NOT NULL,
+                interval_days INTEGER NOT NULL DEFAULT 0,
+                ease_factor REAL NOT NULL DEFAULT 2.5,
+                repetitions INTEGER NOT NULL DEFAULT 0,
+                next_review_at INTEGER NOT NULL,
+                last_reviewed_at INTEGER,
+                created_at INTEGER NOT NULL
+            )
+        """
+
         private const val SQL_INDEX_COURSES_TIME =
             "CREATE INDEX idx_courses_time ON courses(weekday, start_section, end_section, start_week, end_week, is_deleted)"
         private const val SQL_INDEX_TASKS_COURSE =
@@ -218,5 +252,9 @@ class CampusMateDbHelper(context: Context) :
             "CREATE INDEX IF NOT EXISTS idx_attachments_task ON task_attachments(task_id, created_at)"
         private const val SQL_INDEX_AI_MEMORIES_ACTIVE =
             "CREATE INDEX IF NOT EXISTS idx_ai_memories_active ON ai_memories(is_enabled, is_pinned, expires_at, updated_at)"
+        private const val SQL_INDEX_COURSE_MATERIALS_COURSE =
+            "CREATE INDEX IF NOT EXISTS idx_course_materials_course ON course_materials(course_id, created_at)"
+        private const val SQL_INDEX_STUDY_FLASHCARDS_REVIEW =
+            "CREATE INDEX IF NOT EXISTS idx_study_flashcards_review ON study_flashcards(course_id, next_review_at)"
     }
 }

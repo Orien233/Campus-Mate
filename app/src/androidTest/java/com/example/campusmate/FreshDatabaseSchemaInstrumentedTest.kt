@@ -28,7 +28,7 @@ class FreshDatabaseSchemaInstrumentedTest {
             }.filterNot { it.startsWith("sqlite_") }.toSet()
             assertEquals(setOf("courses", "study_tasks", "focus_sessions", "study_records",
                 "import_logs", "study_buddies", "weather_cache", "study_plans",
-                "task_attachments", "ai_memories"), tables)
+                "task_attachments", "ai_memories", "course_materials", "study_flashcards"), tables)
             val buddyColumns = columns(db, "study_buddies")
             assertTrue(buddyColumns.contains("url"))
             assertFalse(buddyColumns.contains("github"))

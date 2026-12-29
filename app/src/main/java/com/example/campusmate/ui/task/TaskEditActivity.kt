@@ -102,6 +102,14 @@ class TaskEditActivity : AppCompatActivity() {
         setupDateButtons()
         setupAiParseAction()
         setupAttachmentAction()
+        if (editingTaskId == 0L) {
+            intent.getStringExtra(EXTRA_PREFILL_TITLE)?.takeIf { it.isNotBlank() }?.let(titleInput::setText)
+            intent.getStringExtra(EXTRA_PREFILL_DESCRIPTION)?.takeIf { it.isNotBlank() }?.let(descriptionInput::setText)
+            val prefillCourseId = intent.getLongExtra(EXTRA_PREFILL_COURSE_ID, 0L)
+            if (prefillCourseId > 0L) selectedCourseId = prefillCourseId
+            val prefillPriority = intent.getIntExtra(EXTRA_PREFILL_PRIORITY, -1)
+            if (prefillPriority in 0..2) selectedPriority = prefillPriority
+        }
         updateSelectionLabels()
 
         if (editingTaskId > 0L) {
@@ -473,6 +481,10 @@ class TaskEditActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_TASK_ID = "extra_task_id"
         const val EXTRA_TASK_TYPE = "extra_task_type"
+        const val EXTRA_PREFILL_TITLE = "extra_prefill_title"
+        const val EXTRA_PREFILL_DESCRIPTION = "extra_prefill_description"
+        const val EXTRA_PREFILL_COURSE_ID = "extra_prefill_course_id"
+        const val EXTRA_PREFILL_PRIORITY = "extra_prefill_priority"
         private const val DEMO_REMINDER_DELAY_MILLIS = 10_000L
     }
 

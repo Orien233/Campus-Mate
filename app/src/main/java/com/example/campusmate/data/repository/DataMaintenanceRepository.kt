@@ -8,6 +8,8 @@ class DataMaintenanceRepository(context: Context) {
     private val resolver = context.applicationContext.contentResolver
 
     fun clearAllData(): DataClearResult {
+        val flashcardCount = resolver.delete(CampusMateContract.StudyFlashcards.CONTENT_URI, null, null)
+        val materialCount = resolver.delete(CampusMateContract.CourseMaterials.CONTENT_URI, null, null)
         val memoryCount = resolver.delete(CampusMateContract.AiMemories.CONTENT_URI, null, null)
         val planCount = resolver.delete(CampusMateContract.StudyPlans.CONTENT_URI, null, null)
         val attachmentCount = resolver.delete(CampusMateContract.TaskAttachments.CONTENT_URI, null, null)
@@ -28,7 +30,9 @@ class DataMaintenanceRepository(context: Context) {
             weatherCount = weatherCount,
             planCount = planCount,
             attachmentCount = attachmentCount,
-            memoryCount = memoryCount
+            memoryCount = memoryCount,
+            materialCount = materialCount,
+            flashcardCount = flashcardCount
         )
     }
 }
@@ -43,8 +47,10 @@ data class DataClearResult(
     val weatherCount: Int = 0,
     val planCount: Int = 0,
     val attachmentCount: Int = 0,
-    val memoryCount: Int = 0
+    val memoryCount: Int = 0,
+    val materialCount: Int = 0,
+    val flashcardCount: Int = 0
 ) {
     val totalCount: Int
-        get() = courseCount + taskCount + focusSessionCount + studyRecordCount + importLogCount + buddyCount + weatherCount + planCount + attachmentCount + memoryCount
+        get() = courseCount + taskCount + focusSessionCount + studyRecordCount + importLogCount + buddyCount + weatherCount + planCount + attachmentCount + memoryCount + materialCount + flashcardCount
 }
