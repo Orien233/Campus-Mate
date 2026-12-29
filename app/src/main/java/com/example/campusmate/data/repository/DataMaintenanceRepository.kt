@@ -3,7 +3,7 @@ package com.example.campusmate.data.repository
 import android.content.Context
 import com.example.campusmate.data.db.CampusMateContract
 
-/** Maintenance operations for demo reset, scoped behind ContentResolver. */
+/** Maintenance operations for local data cleanup, scoped behind ContentResolver. */
 class DataMaintenanceRepository(context: Context) {
     private val resolver = context.applicationContext.contentResolver
 
