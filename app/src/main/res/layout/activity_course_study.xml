@@ -21,6 +21,7 @@
     </com.google.android.material.appbar.AppBarLayout>
 
     <com.google.android.material.card.MaterialCardView
+        android:id="@+id/studyMaterialsCard"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/space_m"
@@ -30,7 +31,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/space_s">
+            android:padding="@dimen/space_m">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -45,7 +46,7 @@
                     android:layout_weight="1"
                     android:text="@string/study_materials_title"
                     android:textColor="@color/campus_text_primary"
-                    android:textSize="14sp"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
 
                 <ProgressBar
@@ -72,7 +73,7 @@
                 android:layout_marginTop="@dimen/space_xs"
                 android:text="@string/study_materials_empty"
                 android:textColor="@color/campus_text_secondary"
-                android:textSize="12sp" />
+                android:textSize="13sp" />
 
             <HorizontalScrollView
                 android:id="@+id/studyMaterialChipScroll"
@@ -89,6 +90,86 @@
                     android:layout_height="wrap_content"
                     app:singleLine="true" />
             </HorizontalScrollView>
+
+            <!-- Collapsible Material Summary Section -->
+            <LinearLayout
+                android:id="@+id/studyMaterialSummarySection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/campus_outline" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/studySummaryLabelText"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/study_summary_title"
+                        android:textColor="@color/campus_text_secondary"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <ProgressBar
+                        android:id="@+id/studySummaryProgress"
+                        style="?android:attr/progressBarStyleSmall"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/space_xs"
+                        android:visibility="gone" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/generateSummaryButton"
+                        style="@style/Widget.MaterialComponents.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minWidth="0dp"
+                        android:text="@string/study_summary_generate" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/studySummaryToggleButton"
+                        style="@style/Widget.MaterialComponents.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minWidth="0dp"
+                        android:text="@string/study_summary_expand"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/studySummaryBodyCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="@color/campus_hero_background"
+                    app:cardCornerRadius="10dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/campus_outline"
+                    app:strokeWidth="1dp">
+
+                    <TextView
+                        android:id="@+id/studySummaryContentText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:lineSpacingExtra="3dp"
+                        android:padding="@dimen/space_m"
+                        android:textColor="@color/campus_text_primary"
+                        android:textSize="13sp" />
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
@@ -143,10 +224,21 @@
             </com.google.android.material.chip.ChipGroup>
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/distillTutorButton"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:enabled="false"
+                android:minWidth="0dp"
+                android:text="@string/study_tutor_distill"
+                app:icon="@drawable/ic_memory" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/clearTutorChatButton"
                 style="@style/Widget.MaterialComponents.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minWidth="0dp"
                 android:text="@string/action_clear" />
         </LinearLayout>
 
@@ -165,6 +257,11 @@
             android:clipToPadding="false"
             android:paddingHorizontal="@dimen/space_m"
             android:paddingVertical="@dimen/space_s" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/campus_outline" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -218,6 +315,7 @@
             android:padding="@dimen/space_m">
 
             <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/study_quiz_topic_hint">
@@ -258,10 +356,21 @@
                     android:orientation="vertical"
                     android:padding="@dimen/space_m">
 
+                    <ProgressBar
+                        android:id="@+id/studyQuizProgressBar"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="6dp"
+                        android:max="100"
+                        android:progress="25"
+                        android:progressBackgroundTint="@color/campus_outline"
+                        android:progressTint="@color/campus_primary" />
+
                     <TextView
                         android:id="@+id/studyQuizMetaText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_s"
                         android:textColor="@color/campus_primary"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -271,6 +380,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_s"
+                        android:lineSpacingExtra="4dp"
                         android:textColor="@color/campus_text_primary"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -282,7 +392,10 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_m"
                         android:gravity="start|center_vertical"
-                        android:textAllCaps="false" />
+                        android:minHeight="48dp"
+                        android:paddingVertical="10dp"
+                        android:textAllCaps="false"
+                        app:cornerRadius="10dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/quizOption1Button"
@@ -291,7 +404,10 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_xs"
                         android:gravity="start|center_vertical"
-                        android:textAllCaps="false" />
+                        android:minHeight="48dp"
+                        android:paddingVertical="10dp"
+                        android:textAllCaps="false"
+                        app:cornerRadius="10dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/quizOption2Button"
@@ -300,7 +416,10 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_xs"
                         android:gravity="start|center_vertical"
-                        android:textAllCaps="false" />
+                        android:minHeight="48dp"
+                        android:paddingVertical="10dp"
+                        android:textAllCaps="false"
+                        app:cornerRadius="10dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/quizOption3Button"
@@ -309,73 +428,86 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_xs"
                         android:gravity="start|center_vertical"
-                        android:textAllCaps="false" />
+                        android:minHeight="48dp"
+                        android:paddingVertical="10dp"
+                        android:textAllCaps="false"
+                        app:cornerRadius="10dp" />
 
-                    <LinearLayout
+                    <com.google.android.material.card.MaterialCardView
                         android:id="@+id/studyQuizFeedbackContainer"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_m"
-                        android:background="@color/campus_hero_background"
-                        android:orientation="vertical"
-                        android:padding="@dimen/space_m"
-                        android:visibility="gone">
-
-                        <TextView
-                            android:id="@+id/studyQuizResultText"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/studyQuizExplanationText"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/space_xs"
-                            android:textColor="@color/campus_text_primary"
-                            android:textSize="14sp" />
+                        android:visibility="gone"
+                        app:cardBackgroundColor="@color/campus_hero_background"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/campus_outline"
+                        app:strokeWidth="1dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/space_s"
-                            android:orientation="horizontal">
+                            android:orientation="vertical"
+                            android:padding="@dimen/space_m">
+
+                            <TextView
+                                android:id="@+id/studyQuizResultText"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/studyQuizExplanationText"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_xs"
+                                android:lineSpacingExtra="3dp"
+                                android:textColor="@color/campus_text_primary"
+                                android:textSize="14sp" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_s"
+                                android:orientation="horizontal">
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/quizSaveWeakMemoryButton"
+                                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginEnd="@dimen/space_xs"
+                                    android:layout_weight="1"
+                                    android:text="@string/study_quiz_save_memory"
+                                    app:icon="@drawable/ic_memory" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/quizCreateReviewTaskButton"
+                                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="@dimen/space_xs"
+                                    android:layout_weight="1"
+                                    android:text="@string/study_quiz_create_task"
+                                    app:icon="@drawable/ic_task" />
+                            </LinearLayout>
 
                             <com.google.android.material.button.MaterialButton
-                                android:id="@+id/quizSaveWeakMemoryButton"
-                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                                android:layout_width="0dp"
+                                android:id="@+id/quizNextButton"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginEnd="@dimen/space_xs"
-                                android:layout_weight="1"
-                                android:text="@string/study_quiz_save_memory"
-                                app:icon="@drawable/ic_memory" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/quizCreateReviewTaskButton"
-                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="@dimen/space_xs"
-                                android:layout_weight="1"
-                                android:text="@string/study_quiz_create_task"
-                                app:icon="@drawable/ic_task" />
+                                android:layout_marginTop="@dimen/space_s"
+                                android:text="@string/study_quiz_next" />
                         </LinearLayout>
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/quizNextButton"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/space_s"
-                            android:text="@string/study_quiz_next" />
-                    </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
     </ScrollView>
 
-    <!-- Tab 2: SM-2 Flashcards -->
+    <!-- Tab 2: SM-2 Flashcards (Single-Course & Cross-Course All-Due Hub) -->
     <ScrollView
         android:id="@+id/studyFlashcardContainer"
         android:layout_width="match_parent"
@@ -390,28 +522,81 @@
             android:orientation="vertical"
             android:padding="@dimen/space_m">
 
-            <LinearLayout
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:layout_height="wrap_content">
 
-                <TextView
-                    android:id="@+id/flashcardStatsText"
-                    android:layout_width="0dp"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:textColor="@color/campus_text_secondary"
-                    android:textSize="14sp" />
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_m">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/generateFlashcardsButton"
-                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/study_flashcard_generate"
-                    app:icon="@drawable/ic_add" />
-            </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/flashcardStatsText"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:textColor="@color/campus_text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/flashcardSessionCountText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_tag"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp"
+                            android:textColor="@color/campus_primary"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_s"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/generateFlashcardsButton"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="@dimen/space_xs"
+                            android:layout_weight="1"
+                            android:text="@string/study_flashcard_generate_short"
+                            app:icon="@drawable/ic_refresh" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/addFlashcardButton"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="@dimen/space_xs"
+                            android:layout_weight="1"
+                            android:text="@string/study_flashcard_add_manual"
+                            app:icon="@drawable/ic_add" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/manageFlashcardsButton"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/study_flashcard_manage"
+                            app:icon="@drawable/ic_edit" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <ProgressBar
                 android:id="@+id/studyFlashcardProgress"
@@ -427,6 +612,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_l"
                 android:gravity="center"
+                android:lineSpacingExtra="4dp"
                 android:text="@string/study_flashcard_empty"
                 android:textColor="@color/campus_text_secondary"
                 android:textSize="15sp"
@@ -441,40 +627,76 @@
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
                 android:visibility="gone"
-                app:cardBackgroundColor="@color/campus_hero_background">
+                app:cardBackgroundColor="@color/campus_hero_background"
+                app:cardCornerRadius="16dp"
+                app:strokeColor="@color/campus_outline"
+                app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:minHeight="220dp"
+                    android:minHeight="248dp"
                     android:orientation="vertical"
                     android:padding="@dimen/space_l">
 
-                    <TextView
-                        android:id="@+id/flashcardSideLabel"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/campus_primary"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/flashcardCourseBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="@dimen/space_s"
+                            android:background="@drawable/bg_tag"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="3dp"
+                            android:textColor="@color/campus_text_primary"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/flashcardSideLabel"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:textColor="@color/campus_primary"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/flashcardCardMetaText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/campus_text_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/flashcardContentText"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_m"
+                        android:layout_height="0dp"
+                        android:layout_marginVertical="@dimen/space_l"
+                        android:layout_weight="1"
                         android:gravity="center"
-                        android:lineSpacingExtra="4dp"
+                        android:lineSpacingExtra="6dp"
                         android:textColor="@color/campus_text_primary"
-                        android:textSize="18sp"
+                        android:textSize="19sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/flashcardFlipHintText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_m"
+                        android:layout_gravity="center_horizontal"
+                        android:background="@drawable/bg_tag"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="5dp"
                         android:text="@string/study_flashcard_tap_flip"
                         android:textColor="@color/campus_text_secondary"
                         android:textSize="12sp" />
@@ -496,7 +718,14 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="@dimen/space_xs"
                     android:layout_weight="1"
-                    android:text="@string/study_flashcard_again" />
+                    android:minHeight="58dp"
+                    android:paddingHorizontal="4dp"
+                    android:text="@string/study_flashcard_again"
+                    android:textAllCaps="false"
+                    android:textColor="@color/error"
+                    android:textSize="12sp"
+                    app:cornerRadius="12dp"
+                    app:strokeColor="@color/error" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/rateHardButton"
@@ -505,7 +734,14 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="@dimen/space_xs"
                     android:layout_weight="1"
-                    android:text="@string/study_flashcard_hard" />
+                    android:minHeight="58dp"
+                    android:paddingHorizontal="4dp"
+                    android:text="@string/study_flashcard_hard"
+                    android:textAllCaps="false"
+                    android:textColor="@color/warning"
+                    android:textSize="12sp"
+                    app:cornerRadius="12dp"
+                    app:strokeColor="@color/warning" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/rateGoodButton"
@@ -513,7 +749,12 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="@dimen/space_xs"
                     android:layout_weight="1"
-                    android:text="@string/study_flashcard_good" />
+                    android:minHeight="58dp"
+                    android:paddingHorizontal="4dp"
+                    android:text="@string/study_flashcard_good"
+                    android:textAllCaps="false"
+                    android:textSize="12sp"
+                    app:cornerRadius="12dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/rateEasyButton"
@@ -521,7 +762,14 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="@string/study_flashcard_easy" />
+                    android:minHeight="58dp"
+                    android:paddingHorizontal="4dp"
+                    android:text="@string/study_flashcard_easy"
+                    android:textAllCaps="false"
+                    android:textColor="@color/success"
+                    android:textSize="12sp"
+                    app:cornerRadius="12dp"
+                    app:strokeColor="@color/success" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

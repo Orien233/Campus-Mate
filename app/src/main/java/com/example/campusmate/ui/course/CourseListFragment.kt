@@ -11,7 +11,11 @@ import androidx.lifecycle.lifecycleScope
 import com.example.campusmate.R
 import com.example.campusmate.data.model.Course
 import com.example.campusmate.data.repository.CourseRepository
+import com.example.campusmate.data.repository.StudyFlashcardRepository
 import com.example.campusmate.ui.import_.ImportScheduleActivity
+import com.example.campusmate.ui.settings.SettingsFragment
+import com.example.campusmate.ui.settings.SettingsSectionActivity
+import com.example.campusmate.ui.study.CourseStudyActivity
 import com.example.campusmate.util.DateTimeUtils
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -24,6 +28,7 @@ import kotlinx.coroutines.withContext
 /** Shows the user's course list and weekday filter. */
 class CourseListFragment : Fragment(R.layout.fragment_course_list) {
     private lateinit var repository: CourseRepository
+    private lateinit var flashcardRepository: StudyFlashcardRepository
     private lateinit var timetableScrollView: View
     private lateinit var timetableContainer: LinearLayout
     private lateinit var recyclerView: View
@@ -31,17 +36,24 @@ class CourseListFragment : Fragment(R.layout.fragment_course_list) {
     private lateinit var totalCountText: TextView
     private lateinit var todayCountText: TextView
     private lateinit var visibleCountText: TextView
+    private lateinit var dueFlashcardsButton: MaterialButton
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         repository = CourseRepository(requireContext())
+        flashcardRepository = StudyFlashcardRepository(requireContext())
         emptyStateView = view.findViewById(R.id.courseEmptyState)
         totalCountText = view.findViewById(R.id.courseTotalCountText)
         todayCountText = view.findViewById(R.id.courseTodayCountText)
         visibleCountText = view.findViewById(R.id.courseVisibleCountText)
+        dueFlashcardsButton = view.findViewById(R.id.courseDueFlashcardsButton)
         timetableScrollView = view.findViewById(R.id.courseTimetableScroll)
         timetableContainer = view.findViewById(R.id.courseTimetableContainer)
         recyclerView = view.findViewById(R.id.courseRecyclerView)
+
+        dueFlashcardsButton.setOnClickListener {
+            startActivity(CourseStudyActivity.intentForAllDueFlashcards(requireContext()))
+        }
 
         view.findViewById<FloatingActionButton>(R.id.addCourseFab).setOnClickListener { anchor ->
             showAddCourseMenu(anchor)
@@ -59,13 +71,15 @@ class CourseListFragment : Fragment(R.layout.fragment_course_list) {
 
     private fun loadCourses() {
         viewLifecycleOwner.lifecycleScope.launch {
-            val allCourses = withContext(Dispatchers.IO) { repository.getAllCourses() }
+            val (allCourses, dueFlashcardCount) = withContext(Dispatchers.IO) {
+                repository.getAllCourses() to flashcardRepository.getDueFlashcards(DateTimeUtils.nowMillis()).size
+            }
             if (!isAdded) return@launch
-            bindCourses(allCourses)
+            bindCourses(allCourses, dueFlashcardCount)
         }
     }
 
-    private fun bindCourses(allCourses: List<Course>) {
+    private fun bindCourses(allCourses: List<Course>, dueFlashcardCount: Int) {
         totalCountText.text = String.format(java.util.Locale.getDefault(), "%d", allCourses.size)
         todayCountText.text = String.format(
             java.util.Locale.getDefault(),
@@ -73,6 +87,12 @@ class CourseListFragment : Fragment(R.layout.fragment_course_list) {
             allCourses.count { it.weekday == DateTimeUtils.currentWeekday() }
         )
         visibleCountText.text = String.format(java.util.Locale.getDefault(), "%d", allCourses.size)
+        if (dueFlashcardCount > 0) {
+            dueFlashcardsButton.visibility = View.VISIBLE
+            dueFlashcardsButton.text = getString(R.string.course_review_all_due_flashcards, dueFlashcardCount)
+        } else {
+            dueFlashcardsButton.visibility = View.GONE
+        }
         renderTimetable(allCourses)
         val isEmpty = allCourses.isEmpty()
         emptyStateView.visibility = if (isEmpty) View.VISIBLE else View.GONE
@@ -216,7 +236,7 @@ class CourseListFragment : Fragment(R.layout.fragment_course_list) {
                         startActivity(Intent(requireContext(), ImportScheduleActivity::class.java))
                     }
                     getString(R.string.course_semester_settings) -> {
-                        Snackbar.make(requireView(), R.string.placeholder_next_stage, Snackbar.LENGTH_SHORT).show()
+                        startActivity(SettingsSectionActivity.intentFor(requireContext(), SettingsFragment.SECTION_FEATURES))
                     }
                 }
                 true

@@ -65,6 +65,7 @@ object ProactiveGuidanceEngine {
     private const val URGENT_WINDOW_MILLIS = 48L * HOUR_MILLIS
     private const val MIN_FREE_SLOT_MINUTES = 45
     private const val MAX_ITEMS = 4
+    const val COURSE_ID_ALL_FLASHCARDS = -1L
     private val TIME_PATTERN = Regex("""^(\d{1,2}):(\d{2})$""")
 
     fun evaluate(input: ProactiveGuidanceInput): List<ProactiveGuidanceItem> {
@@ -113,25 +114,37 @@ object ProactiveGuidanceEngine {
             )
         }
 
-        // 2. Due SM-2 flashcards reminder
-        val dueByCourse = input.dueFlashcards
-            .groupBy(StudyFlashcard::courseId)
-            .entries
-            .maxByOrNull { it.value.size }
-        if (dueByCourse != null && dueByCourse.value.isNotEmpty()) {
-            val courseName = courseById[dueByCourse.key]?.name ?: "课程"
-            val count = dueByCourse.value.size
-            items += ProactiveGuidanceItem(
-                id = "flashcards:${dueByCourse.key}",
-                kind = ProactiveGuidanceKind.FLASHCARDS_DUE,
-                badge = "记忆曲线复习",
-                title = "《$courseName》有 $count 张闪卡到期",
-                body = "现在复习最符合间隔重复窗口，完成会自动记录学习时长并点亮热力图。",
-                actionLabel = "开始复习",
-                action = ProactiveGuidanceAction.OPEN_FLASHCARDS,
-                targetCourseId = dueByCourse.key,
-                priorityScore = 85
-            )
+        // 2. Due SM-2 flashcards reminder (cross-course hub when 2+ courses have due cards)
+        val dueGroups = input.dueFlashcards.groupBy(StudyFlashcard::courseId)
+        if (dueGroups.isNotEmpty()) {
+            val totalDue = input.dueFlashcards.size
+            val singleCourseEntry = dueGroups.entries.singleOrNull()
+            if (singleCourseEntry != null) {
+                val courseName = courseById[singleCourseEntry.key]?.name ?: "课程"
+                items += ProactiveGuidanceItem(
+                    id = "flashcards:${singleCourseEntry.key}",
+                    kind = ProactiveGuidanceKind.FLASHCARDS_DUE,
+                    badge = "记忆曲线复习",
+                    title = "《$courseName》有 $totalDue 张闪卡到期",
+                    body = "现在复习最符合间隔重复窗口，完成会自动记录学习时长并点亮热力图。",
+                    actionLabel = "开始复习",
+                    action = ProactiveGuidanceAction.OPEN_FLASHCARDS,
+                    targetCourseId = singleCourseEntry.key,
+                    priorityScore = 85
+                )
+            } else {
+                items += ProactiveGuidanceItem(
+                    id = "flashcards:all:$totalDue",
+                    kind = ProactiveGuidanceKind.FLASHCARDS_DUE,
+                    badge = "跨课程复习",
+                    title = "共 $totalDue 张闪卡到期（覆盖 ${dueGroups.size} 门课）",
+                    body = "一键开启跨课程间隔重复连刷，按遗忘曲线高效巩固各科高频考点。",
+                    actionLabel = "全部连刷",
+                    action = ProactiveGuidanceAction.OPEN_FLASHCARDS,
+                    targetCourseId = COURSE_ID_ALL_FLASHCARDS,
+                    priorityScore = 86
+                )
+            }
         }
 
         // 3. Today's course + uploaded DeepSeek material warmup

@@ -828,8 +828,7 @@
     <string name="study_quiz_memory_failed">写入长期记忆失败</string>
     <string name="study_quiz_task_title">复习《%1$s》：%2$s</string>
     <string name="study_flashcard_stats">共 %1$d 张闪卡 · 当前待复习 %2$d 张</string>
-    <string name="study_flashcard_generate">AI 生成闪卡</string>
-    <string name="study_flashcard_empty">还没有闪卡。点击“AI 生成闪卡”从已上传课件中一键提炼考点卡片。</string>
+    <string name="study_flashcard_empty">还没有闪卡。点击“AI 生成”从课件中提炼，或点击“新建”手动创建卡片。</string>
     <string name="study_flashcard_all_done">当前到期闪卡已全部复习完毕！</string>
     <string name="study_flashcard_front_label">提问 / 概念</string>
     <string name="study_flashcard_back_label">答案 / 要点</string>
@@ -870,4 +869,36 @@
     <string name="calendar_export_pick_title">选择要添加到系统日历的日程</string>
     <string name="calendar_export_unavailable">当前设备未检测到可用的系统日历应用</string>
     <string name="calendar_export_invalid_time">该计划日期格式无效，无法生成日历事件</string>
+    <!-- Study Companion Enhancements & All-Due Flashcard Hub -->
+    <string name="study_all_due_title">跨课程到期闪卡连刷</string>
+    <string name="study_summary_title">课件速览摘要</string>
+    <string name="study_summary_generate">AI 生成摘要</string>
+    <string name="study_summary_refresh">刷新摘要</string>
+    <string name="study_summary_expand">展开</string>
+    <string name="study_summary_collapse">收起</string>
+    <string name="study_summary_need_material">请先上传并勾选至少 1 份课程资料</string>
+    <string name="study_summary_saved">课件摘要已生成并缓存到本地</string>
+    <string name="study_tutor_distill">沉淀总结</string>
+    <string name="study_tutor_distill_title">勾选要记入 AI 长期记忆的收获 / 薄弱点</string>
+    <string name="study_tutor_distill_save">写入长期记忆</string>
+    <string name="study_tutor_distill_saved">已沉淀 %1$d 条学习记忆</string>
+    <string name="study_flashcard_generate_short">AI 生成</string>
+    <string name="study_flashcard_add_manual">新建</string>
+    <string name="study_flashcard_manage">管理</string>
+    <string name="study_flashcard_session_reviewed">本轮已刷 %1$d 张</string>
+    <string name="study_flashcard_meta_new">新卡</string>
+    <string name="study_flashcard_meta_reviewed">已复习 %1$d 次 · 间隔 %2$d 天</string>
+    <string name="study_flashcard_rating_with_interval">%1$s\n%2$s</string>
+    <string name="study_flashcard_editor_create_title">新建学习闪卡</string>
+    <string name="study_flashcard_editor_edit_title">编辑学习闪卡</string>
+    <string name="study_flashcard_editor_front_hint">正面（提问、概念或公式名）</string>
+    <string name="study_flashcard_editor_back_hint">背面（核心答案、要点或推导提示）</string>
+    <string name="study_flashcard_editor_required">正面和背面内容均不能为空</string>
+    <string name="study_flashcard_editor_saved">闪卡已保存</string>
+    <string name="study_flashcard_manage_title">管理闪卡（共 %1$d 张）</string>
+    <string name="study_flashcard_manage_empty">暂无可管理的闪卡</string>
+    <string name="study_flashcard_manage_action_title">编辑或删除这张闪卡？</string>
+    <string name="study_flashcard_deleted">已删除闪卡</string>
+    <string name="study_flashcard_all_due_record_title">跨课程闪卡连刷</string>
+    <string name="course_review_all_due_flashcards">复习全部到期闪卡（%1$d 张）</string>
 </resources>

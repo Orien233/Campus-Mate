@@ -108,6 +108,16 @@
                             android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/courseDueFlashcardsButton"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_m"
+                    android:text="@string/course_review_all_due_flashcards"
+                    android:visibility="gone"
+                    app:icon="@drawable/ic_memory" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

@@ -46,6 +46,15 @@ class CourseMaterialRepository(context: Context) {
         return query(sortOrder = "${CourseMaterials.COLUMN_CREATED_AT} DESC")
     }
 
+    fun updateSummary(id: Long, summary: String): Boolean {
+        require(id > 0L) { "Material id is required." }
+        val normalized = summary.trim().takeIf { it.isNotEmpty() } ?: return false
+        val values = ContentValues().apply {
+            put(CourseMaterials.COLUMN_SUMMARY, normalized)
+        }
+        return resolver.update(CourseMaterials.buildItemUri(id), values, null, null) > 0
+    }
+
     fun deleteMaterial(id: Long): Boolean {
         require(id > 0L) { "Material id is required." }
         return resolver.delete(CourseMaterials.buildItemUri(id), null, null) > 0
