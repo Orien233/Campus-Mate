@@ -135,15 +135,11 @@
     <string name="settings_notification_access_status_enabled">通知访问授权已开启：专注时可按规则标记通知过滤状态</string>
     <string name="settings_notification_access_status_disabled">通知访问授权未开启：通知过滤开关不会影响普通专注计时</string>
     <string name="settings_system_entry_unavailable">当前设备未提供该系统设置入口</string>
-    <string name="settings_demo_tools">演示工具</string>
-    <string name="settings_demo_tools_body">用于 2-3 分钟答辩展示，会先清空本地数据，再生成课程、任务、提醒和学习热力图样例</string>
-    <string name="settings_seed_demo_data">生成演示数据</string>
-    <string name="settings_seed_demo_confirm_title">生成演示数据</string>
-    <string name="settings_seed_demo_confirm_message">将先清除课程、任务、学习计划、图片附件、提醒、专注记录、学习统计、课表导入日志、学习名片、联系人和天气缓存，再生成一组答辩演示数据。此操作不可撤销</string>
-    <string name="settings_seed_demo_result">已写入 %1$d 门课程、%2$d 个任务、%3$d 条学习记录，恢复 %4$d 个未来提醒</string>
+    <string name="settings_data_management_title">本地数据管理</string>
+    <string name="settings_data_management_body">管理本机学习数据；清空后不可撤销，请提前做好备份</string>
     <string name="settings_clear_data">清空本地数据</string>
     <string name="settings_clear_data_confirm_title">确认清空本地数据</string>
-    <string name="settings_clear_data_confirm_message">此操作会清除课程、任务、学习计划、图片附件、提醒、专注记录、学习统计、课表导入日志、学习名片、联系人和天气缓存。此操作不可撤销</string>
+    <string name="settings_clear_data_confirm_message">此操作会清除课程、任务、学习计划、图片附件、提醒、专注记录、学习统计、课表导入日志、联系人、AI 记忆、课程资料、复习闪卡和天气缓存。此操作不可撤销</string>
     <string name="settings_clear_data_result">已清空 %1$d 条本地数据</string>
 
     <string name="action_save">保存</string>

@@ -15,7 +15,6 @@ import com.example.campusmate.R
 import com.example.campusmate.data.model.StudyTask
 import com.example.campusmate.data.repository.DashboardAdviceCacheRepository
 import com.example.campusmate.data.repository.DataMaintenanceRepository
-import com.example.campusmate.data.repository.DemoDataRepository
 import com.example.campusmate.data.repository.SettingsRepository
 import com.example.campusmate.data.repository.TaskRepository
 import com.example.campusmate.domain.reminder.AlarmReminderScheduler
@@ -36,7 +35,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Settings and demo-maintenance entry points backed by SharedPreferences and repositories. */
+/** Settings and local data management entry points backed by SharedPreferences and repositories. */
 class SettingsFragment : Fragment(R.layout.fragment_settings) {
     private lateinit var settingsRepository: SettingsRepository
     private lateinit var taskRepository: TaskRepository
@@ -256,9 +255,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
                 )
             )
         }
-        view.findViewById<MaterialButton>(R.id.seedDemoDataButton).setOnClickListener {
-            confirmSeedDemoData()
-        }
         view.findViewById<MaterialButton>(R.id.clearDataButton).setOnClickListener {
             confirmClearData()
         }
@@ -386,42 +382,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         openSystemSettings(PermissionUtils.appNotificationSettingsIntent(requireContext()))
     }
 
-    private fun confirmSeedDemoData() {
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.settings_seed_demo_confirm_title)
-            .setMessage(R.string.settings_seed_demo_confirm_message)
-            .setNegativeButton(R.string.action_cancel, null)
-            .setPositiveButton(R.string.settings_seed_demo_data) { _, _ ->
-                resetAndSeedDemoData()
-            }
-            .show()
-    }
-
-    private fun resetAndSeedDemoData() {
-        val appContext = requireContext().applicationContext
-        viewLifecycleOwner.lifecycleScope.launch {
-            val outcome = withContext(Dispatchers.IO) {
-                cancelAllTaskReminders()
-                dataMaintenanceRepository.clearAllData()
-                dashboardAdviceCacheRepository.clear()
-                val result = DemoDataRepository(appContext).seedPresentationDemoData()
-                result to rescheduleFutureReminders()
-            }
-            if (!isAdded) return@launch
-            val (result, scheduledCount) = outcome
-            refreshPermissionStatus()
-            showMessage(
-                getString(
-                    R.string.settings_seed_demo_result,
-                    result.courseCount,
-                    result.taskCount,
-                    result.recordCount,
-                    scheduledCount
-                )
-            )
-        }
-    }
-
     private fun confirmClearData() {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.settings_clear_data_confirm_title)
@@ -545,7 +505,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             R.id.settingsPreferencesCard,
             R.id.settingsWeatherCard,
             R.id.settingsPermissionsCard,
-            R.id.settingsDemoCard
+            R.id.settingsDataManagementCard
         ).map { view.findViewById<View>(it) }
         val aiCards = listOf(R.id.settingsLlmCard).map { view.findViewById<View>(it) }
         val allSectionCards = featureCards + aiCards

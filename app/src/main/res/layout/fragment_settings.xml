@@ -747,7 +747,7 @@
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
-            android:id="@+id/settingsDemoCard"
+            android:id="@+id/settingsDataManagementCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_m">
@@ -761,7 +761,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/settings_demo_tools"
+                    android:text="@string/settings_data_management_title"
                     android:textColor="@color/campus_text_primary"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -770,24 +770,16 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_xs"
-                    android:text="@string/settings_demo_tools_body"
+                    android:text="@string/settings_data_management_body"
                     android:textColor="@color/campus_text_secondary"
                     android:textSize="14sp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/seedDemoDataButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_m"
-                    android:text="@string/settings_seed_demo_data"
-                    app:icon="@drawable/ic_import" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/clearDataButton"
                     style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_s"
+                    android:layout_marginTop="@dimen/space_m"
                     android:text="@string/settings_clear_data"
                     app:icon="@drawable/ic_delete" />
             </LinearLayout>
