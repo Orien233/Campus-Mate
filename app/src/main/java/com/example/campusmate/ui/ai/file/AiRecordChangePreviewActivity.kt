@@ -1,5 +1,6 @@
 package com.example.campusmate.ui.ai.file
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -15,6 +16,8 @@ import com.example.campusmate.domain.ai.command.AiRecordChangeApplier
 import com.example.campusmate.domain.ai.command.AiRecordCommandEnvelope
 import com.example.campusmate.domain.ai.command.AiRecordOperation
 import com.example.campusmate.domain.ai.command.RepositoryAiRecordChangeGateway
+import com.example.campusmate.domain.calendar.CalendarEventPayload
+import com.example.campusmate.domain.calendar.CalendarExportIntentFactory
 import com.example.campusmate.ui.buddy.TeacherContactLookupLauncher
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -110,7 +113,11 @@ class AiRecordChangePreviewActivity : AppCompatActivity() {
                     report.failures.take(8).forEach { append("\n• ${it.displayName}：${it.reason}") }
                 }
             }
-            MaterialAlertDialogBuilder(this@AiRecordChangePreviewActivity)
+            val failedIds = report.failures.map { it.changeId }.toSet()
+            val succeededChanges = selected.filter { it.changeId !in failedIds }
+            val calendarEvents = CalendarExportIntentFactory.fromAppliedChanges(succeededChanges)
+
+            val dialogBuilder = MaterialAlertDialogBuilder(this@AiRecordChangePreviewActivity)
                 .setTitle(R.string.ai_record_apply_report_title)
                 .setMessage(message)
                 .setPositiveButton(android.R.string.ok) { _, _ ->
@@ -121,7 +128,48 @@ class AiRecordChangePreviewActivity : AppCompatActivity() {
                     finish()
                 }
                 .setCancelable(false)
-                .show()
+
+            if (calendarEvents.isNotEmpty()) {
+                dialogBuilder.setNeutralButton(R.string.calendar_export_action) { _, _ ->
+                    setResult(RESULT_OK)
+                    openCalendarExportChooser(calendarEvents, report.createdCourseIds)
+                }
+            }
+            dialogBuilder.show()
+        }
+    }
+
+    private fun openCalendarExportChooser(
+        events: List<CalendarEventPayload>,
+        createdCourseIds: List<Long>
+    ) {
+        if (events.size == 1) {
+            launchCalendarEvent(events.first())
+            TeacherContactLookupLauncher.launchIfEnabled(this, createdCourseIds)
+            finish()
+            return
+        }
+        val labels = events.map { it.title }.toTypedArray()
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.calendar_export_pick_title)
+            .setItems(labels) { _, which ->
+                launchCalendarEvent(events[which])
+                TeacherContactLookupLauncher.launchIfEnabled(this, createdCourseIds)
+                finish()
+            }
+            .setNegativeButton(R.string.action_close) { _, _ ->
+                TeacherContactLookupLauncher.launchIfEnabled(this, createdCourseIds)
+                finish()
+            }
+            .setCancelable(false)
+            .show()
+    }
+
+    private fun launchCalendarEvent(payload: CalendarEventPayload) {
+        try {
+            startActivity(CalendarExportIntentFactory.buildInsertIntent(payload))
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.calendar_export_unavailable, Toast.LENGTH_SHORT).show()
         }
     }
 

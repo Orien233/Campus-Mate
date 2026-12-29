@@ -72,8 +72,25 @@
             android:theme="@style/Theme.CampusMate" />
         <activity
             android:name=".ui.ai.file.AiFileAnalysisActivity"
-            android:exported="false"
-            android:theme="@style/Theme.CampusMate" />
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.CampusMate">
+            <intent-filter android:label="@string/ai_share_organize_label">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter android:label="@string/ai_share_organize_label">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <intent-filter android:label="@string/ai_process_text_label">
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
         <activity
             android:name=".ui.ai.file.AiRecordChangePreviewActivity"
             android:exported="false"

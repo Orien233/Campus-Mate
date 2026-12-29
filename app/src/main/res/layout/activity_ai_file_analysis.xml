@@ -18,6 +18,15 @@
             app:navigationIconTint="@color/campus_text_primary"
             app:title="@string/ai_file_title"
             app:titleTextColor="@color/campus_text_primary" />
+
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/aiOrganizeTabs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/campus_surface"
+            app:tabIndicatorColor="@color/campus_primary"
+            app:tabSelectedTextColor="@color/campus_primary"
+            app:tabTextColor="@color/campus_text_secondary" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <ScrollView
@@ -33,6 +42,7 @@
             android:padding="@dimen/space_m">
 
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/recordCommandSectionCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
@@ -81,6 +91,33 @@
                             android:minLines="4" />
                     </com.google.android.material.textfield.TextInputLayout>
 
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_s"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/attachCommandImageButton"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/ai_record_attach_screenshot"
+                            app:icon="@drawable/ic_import" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/attachedCommandImageChip"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_s"
+                            android:layout_weight="1"
+                            android:ellipsize="middle"
+                            android:singleLine="true"
+                            android:visibility="gone"
+                            app:closeIconVisible="true" />
+                    </LinearLayout>
+
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/sendRecordCommandButton"
                         android:layout_width="match_parent"
@@ -92,9 +129,10 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/fileAnalysisSectionCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_m">
+                android:visibility="gone">
 
                 <LinearLayout
                     android:layout_width="match_parent"

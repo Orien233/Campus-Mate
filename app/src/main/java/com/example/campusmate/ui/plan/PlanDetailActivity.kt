@@ -1,5 +1,6 @@
 package com.example.campusmate.ui.plan
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Bundle
 import android.widget.TextView
@@ -9,6 +10,7 @@ import androidx.lifecycle.lifecycleScope
 import com.example.campusmate.R
 import com.example.campusmate.data.model.StudyPlan
 import com.example.campusmate.data.repository.StudyPlanRepository
+import com.example.campusmate.domain.calendar.CalendarExportIntentFactory
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -105,11 +107,28 @@ class PlanDetailActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.markCompleteButton).setOnClickListener {
             toggleComplete()
         }
+        findViewById<MaterialButton>(R.id.addToCalendarButton).setOnClickListener {
+            exportToSystemCalendar()
+        }
         findViewById<MaterialButton>(R.id.editButton).setOnClickListener {
             openEdit()
         }
         findViewById<MaterialButton>(R.id.deleteButton).setOnClickListener {
             confirmDelete()
+        }
+    }
+
+    private fun exportToSystemCalendar() {
+        val plan = currentPlan ?: return
+        val payload = CalendarExportIntentFactory.fromPlan(plan)
+        if (payload == null) {
+            Snackbar.make(findViewById(android.R.id.content), R.string.calendar_export_invalid_time, Snackbar.LENGTH_SHORT).show()
+            return
+        }
+        try {
+            startActivity(CalendarExportIntentFactory.buildInsertIntent(payload))
+        } catch (_: ActivityNotFoundException) {
+            Snackbar.make(findViewById(android.R.id.content), R.string.calendar_export_unavailable, Snackbar.LENGTH_SHORT).show()
         }
     }
 
