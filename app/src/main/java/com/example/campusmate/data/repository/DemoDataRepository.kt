@@ -7,7 +7,6 @@ import com.example.campusmate.data.model.StudyBuddy
 import com.example.campusmate.data.model.StudyPlan
 import com.example.campusmate.data.model.StudyRecord
 import com.example.campusmate.data.model.StudyTask
-import com.example.campusmate.data.model.UserProfile
 import com.example.campusmate.util.DateTimeUtils
 import java.util.Calendar
 
@@ -18,7 +17,6 @@ class DemoDataRepository(context: Context) {
     private val studyPlanRepository = StudyPlanRepository(context)
     private val studyRecordRepository = StudyRecordRepository(context)
     private val importLogRepository = ImportLogRepository(context)
-    private val userProfileRepository = UserProfileRepository(context)
     private val studyBuddyRepository = StudyBuddyRepository(context)
 
     fun seedStageTwoDemoData(): DemoSeedResult = seedPresentationDemoData()
@@ -28,7 +26,7 @@ class DemoDataRepository(context: Context) {
         val courseIds = createCourses(todayWeekday)
         val taskIds = createTasks(courseIds)
         createPlans()
-        createProfileAndBuddies()
+        createDemoContacts()
         val recordCount = createStudyRecords(courseIds, taskIds)
         importLogRepository.addImportLog(
             ImportLog(
@@ -199,30 +197,18 @@ class DemoDataRepository(context: Context) {
         studyPlanRepository.addPlans(plans)
     }
 
-    private fun createProfileAndBuddies() {
-        userProfileRepository.saveProfile(
-            UserProfile(
-                nickname = "CampusMate 演示用户",
-                school = "北京交通大学",
-                major = "软件工程",
-                grade = "大三",
-                bio = "用于课程项目答辩的本地学习名片。",
-                url = "https://example.com/campusmate-demo",
-                email = "demo@example.edu",
-                showEmail = true
-            )
-        )
+    private fun createDemoContacts() {
         studyBuddyRepository.addBuddy(
             StudyBuddy(
-                nickname = "结对同学 A",
+                nickname = "陈老师",
                 school = "北京交通大学",
-                major = "计算机科学与技术",
-                grade = "大三",
-                bio = "通过二维码确认添加的联系人。",
-                url = "https://example.com/campusmate-contact-a",
-                email = "buddy-a@example.edu",
-                source = StudyBuddy.SOURCE_QR,
-                note = "答辩演示伙伴"
+                major = "数学与统计学院",
+                grade = "任课教师",
+                bio = "高等数学课程演示联系人样例。",
+                url = "https://example.com/faculty/chen-demo",
+                email = "chen-demo@example.edu",
+                source = StudyBuddy.SOURCE_AI_TEACHER,
+                note = "演示数据：教师公开信息联系人样例"
             )
         )
     }

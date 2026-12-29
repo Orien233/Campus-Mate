@@ -31,7 +31,6 @@ class SettingsSectionActivity : AppCompatActivity() {
     private fun titleForSection(section: String): String {
         return when (section) {
             SettingsFragment.SECTION_AI -> getString(R.string.settings_section_ai)
-            SettingsFragment.SECTION_BUDDY -> getString(R.string.settings_section_buddy)
             else -> getString(R.string.settings_section_features)
         }
     }

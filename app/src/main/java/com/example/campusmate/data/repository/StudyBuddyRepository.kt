@@ -117,7 +117,7 @@ class StudyBuddyRepository(context: Context) {
 
     private fun validateBuddy(buddy: StudyBuddy) {
         require(buddy.nickname.isNotBlank()) { "Buddy nickname cannot be blank." }
-        require(buddy.source in setOf(StudyBuddy.SOURCE_QR, StudyBuddy.SOURCE_MANUAL, StudyBuddy.SOURCE_AI_TEACHER)) {
+        require(buddy.source in setOf(StudyBuddy.SOURCE_MANUAL, StudyBuddy.SOURCE_AI_TEACHER)) {
             "Unsupported contact source."
         }
     }

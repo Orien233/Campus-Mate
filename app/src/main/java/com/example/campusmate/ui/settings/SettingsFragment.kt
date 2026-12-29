@@ -21,7 +21,6 @@ import com.example.campusmate.domain.reminder.AlarmReminderScheduler
 import com.example.campusmate.domain.weather.WeatherLocationResolver
 import com.example.campusmate.ui.buddy.BuddyListActivity
 import com.example.campusmate.ui.ai.memory.AiMemoryActivity
-import com.example.campusmate.ui.profile.ProfileActivity
 import com.example.campusmate.util.DateTimeUtils
 import com.example.campusmate.util.NotificationUtils
 import com.example.campusmate.util.PermissionUtils
@@ -162,7 +161,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             startActivity(SettingsSectionActivity.intentFor(requireContext(), SECTION_FEATURES))
         }
         view.findViewById<MaterialButton>(R.id.openBuddySettingsButton).setOnClickListener {
-            startActivity(SettingsSectionActivity.intentFor(requireContext(), SECTION_BUDDY))
+            startActivity(Intent(requireContext(), BuddyListActivity::class.java))
         }
         view.findViewById<MaterialButton>(R.id.saveDailyGoalButton).setOnClickListener {
             saveDailyGoal()
@@ -240,12 +239,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
                     }
                 )
             )
-        }
-        view.findViewById<MaterialButton>(R.id.profileEntryButton).setOnClickListener {
-            startActivity(Intent(requireContext(), ProfileActivity::class.java))
-        }
-        view.findViewById<MaterialButton>(R.id.buddyEntryButton).setOnClickListener {
-            startActivity(Intent(requireContext(), BuddyListActivity::class.java))
         }
         view.findViewById<MaterialButton>(R.id.seedDemoDataButton).setOnClickListener {
             confirmSeedDemoData()
@@ -505,8 +498,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             R.id.settingsDemoCard
         ).map { view.findViewById<View>(it) }
         val aiCards = listOf(R.id.settingsLlmCard).map { view.findViewById<View>(it) }
-        val buddyCards = listOf(R.id.settingsProfileCard).map { view.findViewById<View>(it) }
-        val allSectionCards = featureCards + aiCards + buddyCards
+        val allSectionCards = featureCards + aiCards
 
         if (section == null) {
             homeCard.visibility = View.VISIBLE
@@ -517,7 +509,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         homeCard.visibility = View.GONE
         featureCards.forEach { it.visibility = if (section == SECTION_FEATURES) View.VISIBLE else View.GONE }
         aiCards.forEach { it.visibility = if (section == SECTION_AI) View.VISIBLE else View.GONE }
-        buddyCards.forEach { it.visibility = if (section == SECTION_BUDDY) View.VISIBLE else View.GONE }
     }
 
     private fun parseTimeMinutes(value: String): Int? {
@@ -530,7 +521,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
     companion object {
         const val SECTION_AI = "ai"
         const val SECTION_FEATURES = "features"
-        const val SECTION_BUDDY = "buddy"
         private const val ARG_SECTION = "arg_section"
         private const val MIN_DAILY_GOAL_MINUTES = 1
         private const val MAX_DAILY_GOAL_MINUTES = 1440

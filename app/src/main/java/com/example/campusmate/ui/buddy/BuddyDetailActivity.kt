@@ -8,7 +8,6 @@ import androidx.lifecycle.lifecycleScope
 import com.example.campusmate.R
 import com.example.campusmate.data.model.StudyBuddy
 import com.example.campusmate.data.repository.StudyBuddyRepository
-import com.example.campusmate.ui.profile.ProfileUiFormatter
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -70,17 +69,17 @@ class BuddyDetailActivity : AppCompatActivity() {
     private fun bindBuddy(buddy: StudyBuddy) {
         findViewById<TextView>(R.id.buddyDetailNameText).text = buddy.nickname
         findViewById<TextView>(R.id.buddyDetailSchoolText).text =
-            ProfileUiFormatter.schoolLine(buddy.school, buddy.major, buddy.grade)
-        findViewById<TextView>(R.id.buddyDetailBioText).text = ProfileUiFormatter.optional(buddy.bio)
+            BuddyUiFormatter.schoolLine(buddy.school, buddy.major, buddy.grade)
+        findViewById<TextView>(R.id.buddyDetailBioText).text = BuddyUiFormatter.optional(buddy.bio)
         findViewById<TextView>(R.id.buddyDetailUrlText).text =
-            ProfileUiFormatter.field(this, R.string.profile_url, buddy.url)
+            BuddyUiFormatter.field(this, R.string.profile_url, buddy.url)
         findViewById<TextView>(R.id.buddyDetailEmailText).text =
-            ProfileUiFormatter.field(this, R.string.profile_email, buddy.email)
+            BuddyUiFormatter.field(this, R.string.profile_email, buddy.email)
         findViewById<TextView>(R.id.buddyDetailPhoneText).text =
-            ProfileUiFormatter.field(this, R.string.profile_phone, buddy.phone)
-        val source = getString(R.string.buddy_added_from, ProfileUiFormatter.sourceLabel(this, buddy.source))
+            BuddyUiFormatter.field(this, R.string.profile_phone, buddy.phone)
+        val source = getString(R.string.buddy_added_from, BuddyUiFormatter.sourceLabel(this, buddy.source))
         findViewById<TextView>(R.id.buddyDetailSourceText).text =
-            "$source\n${ProfileUiFormatter.addedAtLabel(this, buddy.addedAt)}"
+            "$source\n${BuddyUiFormatter.addedAtLabel(this, buddy.addedAt)}"
     }
 
     private fun confirmDelete(buddy: StudyBuddy) {

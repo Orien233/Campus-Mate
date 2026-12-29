@@ -14,7 +14,6 @@ object CampusMateContract {
     const val PATH_FOCUS_SESSIONS = "focus_sessions"
     const val PATH_STUDY_RECORDS = "study_records"
     const val PATH_IMPORT_LOGS = "import_logs"
-    const val PATH_USER_PROFILE = "user_profile"
     const val PATH_STUDY_BUDDIES = "study_buddies"
     const val PATH_WEATHER_CACHE = "weather_cache"
     const val PATH_STUDY_PLANS = "study_plans"
@@ -151,29 +150,6 @@ object CampusMateContract {
         fun buildItemUri(id: Long): Uri = CONTENT_URI.buildUpon().appendPath(id.toString()).build()
     }
 
-    object UserProfile : BaseColumns {
-        const val TABLE_NAME = "user_profile"
-        val CONTENT_URI: Uri = BASE_CONTENT_URI.buildUpon().appendPath(PATH_USER_PROFILE).build()
-        const val CONTENT_TYPE = "vnd.android.cursor.dir/vnd.$AUTHORITY.$PATH_USER_PROFILE"
-        const val CONTENT_ITEM_TYPE = "vnd.android.cursor.item/vnd.$AUTHORITY.$PATH_USER_PROFILE"
-
-        const val COLUMN_NICKNAME = "nickname"
-        const val COLUMN_SCHOOL = "school"
-        const val COLUMN_MAJOR = "major"
-        const val COLUMN_GRADE = "grade"
-        const val COLUMN_BIO = "bio"
-        const val COLUMN_AVATAR_URI = "avatar_uri"
-        const val COLUMN_URL = "url"
-        const val COLUMN_EMAIL = "email"
-        const val COLUMN_PHONE = "phone"
-        const val COLUMN_SHOW_EMAIL = "show_email"
-        const val COLUMN_SHOW_PHONE = "show_phone"
-        const val COLUMN_CREATED_AT = "created_at"
-        const val COLUMN_UPDATED_AT = "updated_at"
-
-        fun buildItemUri(id: Long): Uri = CONTENT_URI.buildUpon().appendPath(id.toString()).build()
-    }
-
     object StudyBuddies : BaseColumns {
         const val TABLE_NAME = "study_buddies"
         val CONTENT_URI: Uri = BASE_CONTENT_URI.buildUpon().appendPath(PATH_STUDY_BUDDIES).build()
@@ -192,7 +168,6 @@ object CampusMateContract {
         const val COLUMN_ADDED_AT = "added_at"
         const val COLUMN_NOTE = "note"
 
-        const val SOURCE_QR = 0
         const val SOURCE_MANUAL = 1
         const val SOURCE_AI_TEACHER = 2
 

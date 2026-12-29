@@ -1,11 +1,11 @@
-package com.example.campusmate.ui.profile
+package com.example.campusmate.ui.buddy
 
 import android.content.Context
 import com.example.campusmate.R
 import com.example.campusmate.data.model.StudyBuddy
 import com.example.campusmate.util.DateTimeUtils
 
-object ProfileUiFormatter {
+object BuddyUiFormatter {
     fun optional(value: String?, fallback: String = "未填写"): String = value.orEmpty().ifBlank { fallback }
 
     fun field(context: Context, labelRes: Int, value: String?): String =
@@ -13,9 +13,8 @@ object ProfileUiFormatter {
 
     fun sourceLabel(context: Context, source: Int): String {
         return when (source) {
-            StudyBuddy.SOURCE_MANUAL -> context.getString(R.string.buddy_source_manual)
             StudyBuddy.SOURCE_AI_TEACHER -> context.getString(R.string.buddy_source_ai_teacher)
-            else -> context.getString(R.string.buddy_source_qr)
+            else -> context.getString(R.string.buddy_source_manual)
         }
     }
 

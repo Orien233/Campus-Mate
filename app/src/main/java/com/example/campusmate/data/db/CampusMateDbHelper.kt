@@ -15,7 +15,6 @@ class CampusMateDbHelper(context: Context) :
         db.execSQL(SQL_CREATE_FOCUS_SESSIONS)
         db.execSQL(SQL_CREATE_STUDY_RECORDS)
         db.execSQL(SQL_CREATE_IMPORT_LOGS)
-        db.execSQL(SQL_CREATE_USER_PROFILE)
         db.execSQL(SQL_CREATE_STUDY_BUDDIES)
         db.execSQL(SQL_CREATE_WEATHER_CACHE)
         db.execSQL(SQL_CREATE_STUDY_PLANS)
@@ -122,25 +121,6 @@ class CampusMateDbHelper(context: Context) :
                 conflict_count INTEGER,
                 created_at INTEGER,
                 message TEXT
-            )
-        """
-
-        private const val SQL_CREATE_USER_PROFILE = """
-            CREATE TABLE IF NOT EXISTS user_profile (
-                _id INTEGER PRIMARY KEY AUTOINCREMENT,
-                nickname TEXT,
-                school TEXT,
-                major TEXT,
-                grade TEXT,
-                bio TEXT,
-                avatar_uri TEXT,
-                url TEXT,
-                email TEXT,
-                phone TEXT,
-                show_email INTEGER DEFAULT 0,
-                show_phone INTEGER DEFAULT 0,
-                created_at INTEGER,
-                updated_at INTEGER
             )
         """
 
