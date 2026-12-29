@@ -4,7 +4,6 @@
     android:id="@+id/focusRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/campus_background"
     android:orientation="vertical">
 
     <com.google.android.material.appbar.AppBarLayout
@@ -30,26 +29,55 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
             android:orientation="vertical"
             android:padding="@dimen/space_m">
 
-            <TextView
-                android:id="@+id/focusCountdownText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:textColor="@color/campus_text_primary"
-                android:textSize="56sp"
-                android:textStyle="bold" />
+            <FrameLayout
+                android:layout_width="232dp"
+                android:layout_height="232dp"
+                android:layout_marginTop="@dimen/space_s">
 
-            <TextView
-                android:id="@+id/focusStateText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:textColor="@color/campus_primary"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                <com.google.android.material.progressindicator.CircularProgressIndicator
+                    android:id="@+id/focusProgressIndicator"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center"
+                    android:max="1000"
+                    android:progress="1000"
+                    app:indicatorColor="@color/campus_primary"
+                    app:indicatorSize="220dp"
+                    app:trackColor="@color/campus_outline"
+                    app:trackCornerRadius="6dp"
+                    app:trackThickness="10dp" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/focusCountdownText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:textColor="@color/campus_text_primary"
+                        android:textSize="48sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/focusStateText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:gravity="center"
+                        android:textColor="@color/campus_primary"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </FrameLayout>
 
             <TextView
                 android:id="@+id/focusPauseCountText"
@@ -64,12 +92,13 @@
                 android:id="@+id/focusHintText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_m"
+                android:layout_marginTop="@dimen/space_s"
                 android:gravity="center"
                 android:textColor="@color/campus_text_secondary"
                 android:textSize="15sp" />
 
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/focusConfigCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_l">
@@ -100,10 +129,13 @@
                         android:textColor="@color/campus_text_secondary"
                         android:textSize="14sp" />
 
-                    <Spinner
-                        android:id="@+id/focusDurationSpinner"
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/focusDurationChipGroup"
                         android:layout_width="match_parent"
-                        android:layout_height="48dp" />
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_s"
+                        app:selectionRequired="true"
+                        app:singleSelection="true" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

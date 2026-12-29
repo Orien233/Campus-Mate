@@ -126,7 +126,7 @@ class PlanEditActivity : AppCompatActivity() {
             editingPlan = existingPlan
             supportActionBar?.title = getString(R.string.plan_edit_title)
             titleInput.setText(existingPlan.title)
-            minutesInput.setText(existingPlan.plannedMinutes.toString())
+            minutesInput.setText(String.format(java.util.Locale.getDefault(), "%d", existingPlan.plannedMinutes))
             selectedDate = existingPlan.planDate
             dateText.text = selectedDate
             startTime = existingPlan.startTime

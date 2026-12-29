@@ -5,6 +5,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.example.campusmate.R
 import com.example.campusmate.domain.ai.command.AiCourseSnapshot
@@ -25,9 +26,19 @@ class AiRecordChangeAdapter(
     private val items = mutableListOf<AiRecordChangeItem>()
 
     fun submit(changes: List<AiRecordChange>) {
+        val oldItems = items.toList()
+        val newItems = changes.map { AiRecordChangeItem(it, it.defaultSelected) }
+        val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+            override fun getOldListSize(): Int = oldItems.size
+            override fun getNewListSize(): Int = newItems.size
+            override fun areItemsTheSame(oldPos: Int, newPos: Int): Boolean =
+                oldItems[oldPos].change == newItems[newPos].change
+            override fun areContentsTheSame(oldPos: Int, newPos: Int): Boolean =
+                oldItems[oldPos] == newItems[newPos]
+        })
         items.clear()
-        items += changes.map { AiRecordChangeItem(it, it.defaultSelected) }
-        notifyDataSetChanged()
+        items.addAll(newItems)
+        diff.dispatchUpdatesTo(this)
     }
 
     fun selectedChanges(): List<AiRecordChange> = items.filter { it.selected }.map { it.change }

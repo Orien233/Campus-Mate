@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="campus_primary">#4DB6AC</color>
+    <color name="campus_primary_dark">#268C82</color>
+    <color name="campus_primary_light">#1A3A36</color>
+    <color name="campus_hero_background">#162C29</color>
+    <color name="campus_secondary">#6FA3E0</color>
+    <color name="campus_accent">#F0B44C</color>
+    <color name="campus_background">#111618</color>
+    <color name="campus_surface">#1A2124</color>
+    <color name="campus_text_primary">#E6ECEE</color>
+    <color name="campus_text_secondary">#9BA9B0</color>
+    <color name="campus_outline">#2A353A</color>
+    <color name="campus_error">#EF5350</color>
+    <color name="campus_tip_background">#2D2414</color>
+    <color name="campus_tip_border">#5C4720</color>
+    <color name="campus_tip_icon">#FFB74D</color>
+    <color name="campus_tip_text">#F3DFBE</color>
+    <color name="warning">#FFB74D</color>
+    <color name="surface">@color/campus_surface</color>
+    <color name="error">#EF5350</color>
+    <color name="success">#66BB6A</color>
+</resources>

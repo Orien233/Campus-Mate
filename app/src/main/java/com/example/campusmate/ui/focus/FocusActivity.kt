@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
 import android.view.View
-import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Spinner
 import android.widget.TextView
@@ -27,6 +26,9 @@ import com.example.campusmate.domain.focus.FocusStateMachine
 import com.example.campusmate.util.PermissionUtils
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
+import com.google.android.material.progressindicator.CircularProgressIndicator
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -39,10 +41,14 @@ class FocusActivity : AppCompatActivity(), FaceDownDetector.Listener {
     private var detector: FaceDownDetector? = null
     private var tasks: List<StudyTask> = emptyList()
     private var serviceRunning = false
+    private var selectedMinutes: Int = DEFAULT_DURATION_MINUTES
+    private var activePlannedSec: Int = DEFAULT_DURATION_MINUTES * 60
 
     private lateinit var rootView: View
+    private lateinit var configCard: View
     private lateinit var taskSpinner: Spinner
-    private lateinit var durationSpinner: Spinner
+    private lateinit var durationChipGroup: ChipGroup
+    private lateinit var progressIndicator: CircularProgressIndicator
     private lateinit var countdownText: TextView
     private lateinit var stateText: TextView
     private lateinit var pauseCountText: TextView
@@ -69,7 +75,7 @@ class FocusActivity : AppCompatActivity(), FaceDownDetector.Listener {
         stateMachine = FocusStateMachine()
         bindViews()
         setupToolbar()
-        setupSpinners()
+        setupSelectors()
         setupActions()
         updateIdleUi()
         maybeRequestNotificationPermission()
@@ -102,7 +108,6 @@ class FocusActivity : AppCompatActivity(), FaceDownDetector.Listener {
         loadTasks()
     }
 
-
     override fun onStop() {
         unregisterReceiver(stateReceiver)
         detector?.stop()
@@ -131,8 +136,10 @@ class FocusActivity : AppCompatActivity(), FaceDownDetector.Listener {
 
     private fun bindViews() {
         rootView = findViewById(R.id.focusRoot)
+        configCard = findViewById(R.id.focusConfigCard)
         taskSpinner = findViewById(R.id.focusTaskSpinner)
-        durationSpinner = findViewById(R.id.focusDurationSpinner)
+        durationChipGroup = findViewById(R.id.focusDurationChipGroup)
+        progressIndicator = findViewById(R.id.focusProgressIndicator)
         countdownText = findViewById(R.id.focusCountdownText)
         stateText = findViewById(R.id.focusStateText)
         pauseCountText = findViewById(R.id.focusPauseCountText)
@@ -151,26 +158,32 @@ class FocusActivity : AppCompatActivity(), FaceDownDetector.Listener {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
     }
 
-    private fun setupSpinners() {
+    private fun setupSelectors() {
         taskSpinner.adapter = ArrayAdapter(
             this,
             android.R.layout.simple_spinner_dropdown_item,
             listOf(getString(R.string.focus_free_task))
         )
-        durationSpinner.adapter = ArrayAdapter(
-            this,
-            android.R.layout.simple_spinner_dropdown_item,
-            DURATION_OPTIONS_MINUTES.map { getString(R.string.focus_duration_minutes, it) }
-        )
-        durationSpinner.setSelection(1)
-        durationSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                if (!serviceRunning) {
-                    countdownText.text = formatDuration(selectedDurationMinutes() * 60)
-                }
+        durationChipGroup.removeAllViews()
+        DURATION_OPTIONS_MINUTES.forEach { minutes ->
+            val chip = Chip(this).apply {
+                id = View.generateViewId()
+                text = getString(R.string.focus_duration_minutes, minutes)
+                isCheckable = true
+                isChecked = minutes == selectedMinutes
+                tag = minutes
             }
-
-            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+            durationChipGroup.addView(chip)
+        }
+        durationChipGroup.setOnCheckedStateChangeListener { group, checkedIds ->
+            val checkedId = checkedIds.firstOrNull() ?: return@setOnCheckedStateChangeListener
+            val minutes = group.findViewById<Chip>(checkedId)?.tag as? Int ?: return@setOnCheckedStateChangeListener
+            selectedMinutes = minutes
+            if (!serviceRunning) {
+                activePlannedSec = selectedMinutes * 60
+                countdownText.text = formatDuration(activePlannedSec)
+                progressIndicator.progress = PROGRESS_MAX
+            }
         }
     }
 
@@ -211,7 +224,8 @@ class FocusActivity : AppCompatActivity(), FaceDownDetector.Listener {
     private fun startFocusService() {
         detector?.stop()
         val task = selectedTask()
-        val durationSec = selectedDurationMinutes() * 60
+        val durationSec = selectedMinutes * 60
+        activePlannedSec = durationSec.coerceAtLeast(1)
         val title = task?.title ?: getString(R.string.focus_free_task)
         val intent = Intent(this, FocusService::class.java).apply {
             action = FocusService.ACTION_START
@@ -245,7 +259,15 @@ class FocusActivity : AppCompatActivity(), FaceDownDetector.Listener {
         val pauseCount = intent.getIntExtra(FocusService.EXTRA_PAUSE_COUNT, 0)
         val title = intent.getStringExtra(FocusService.EXTRA_TITLE).orEmpty()
         serviceRunning = stateName != FocusState.FINISHED.name && stateName != FocusState.CANCELLED.name
+        if (remainingSec > activePlannedSec) {
+            activePlannedSec = remainingSec
+        }
         countdownText.text = formatDuration(remainingSec)
+        progressIndicator.progress = if (activePlannedSec > 0) {
+            ((remainingSec.toLong() * PROGRESS_MAX) / activePlannedSec).toInt().coerceIn(0, PROGRESS_MAX)
+        } else {
+            0
+        }
         stateText.text = focusStateText(stateName)
         stateText.tag = stateName
         pauseCountText.text = getString(R.string.focus_pause_count_format, pauseCount)
@@ -258,11 +280,14 @@ class FocusActivity : AppCompatActivity(), FaceDownDetector.Listener {
     }
 
     private fun updateIdleUi() {
-        countdownText.text = formatDuration(selectedDurationMinutes() * 60)
+        activePlannedSec = selectedMinutes * 60
+        countdownText.text = formatDuration(activePlannedSec)
+        progressIndicator.progress = PROGRESS_MAX
         stateText.text = getString(R.string.focus_state_idle)
         stateText.tag = FocusState.IDLE.name
         pauseCountText.text = getString(R.string.focus_pause_count_format, 0)
         hintText.text = getString(R.string.focus_idle_hint)
+        configCard.visibility = View.VISIBLE
         manualStartButton.visibility = View.GONE
         pauseResumeButton.visibility = View.GONE
         finishButton.visibility = View.GONE
@@ -270,9 +295,10 @@ class FocusActivity : AppCompatActivity(), FaceDownDetector.Listener {
     }
 
     private fun updateControlsForServiceRunning() {
+        configCard.visibility = if (serviceRunning) View.GONE else View.VISIBLE
+        prepareButton.visibility = if (serviceRunning) View.GONE else View.VISIBLE
         prepareButton.isEnabled = !serviceRunning
         taskSpinner.isEnabled = !serviceRunning
-        durationSpinner.isEnabled = !serviceRunning
         manualStartButton.visibility = View.GONE
         pauseResumeButton.visibility = if (serviceRunning) View.VISIBLE else View.GONE
         finishButton.visibility = if (serviceRunning) View.VISIBLE else View.GONE
@@ -289,10 +315,6 @@ class FocusActivity : AppCompatActivity(), FaceDownDetector.Listener {
     private fun selectedTask(): StudyTask? {
         val position = taskSpinner.selectedItemPosition
         return if (position > 0) tasks.getOrNull(position - 1) else null
-    }
-
-    private fun selectedDurationMinutes(): Int {
-        return DURATION_OPTIONS_MINUTES.getOrElse(durationSpinner.selectedItemPosition) { 25 }
     }
 
     private fun focusStateText(stateName: String): String {
@@ -333,5 +355,7 @@ class FocusActivity : AppCompatActivity(), FaceDownDetector.Listener {
 
     companion object {
         private val DURATION_OPTIONS_MINUTES = listOf(1, 25, 45, 60)
+        private const val DEFAULT_DURATION_MINUTES = 25
+        private const val PROGRESS_MAX = 1000
     }
 }

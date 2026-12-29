@@ -6,6 +6,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.campusmate.R
 import com.example.campusmate.data.model.TaskAttachment
@@ -14,14 +16,7 @@ import com.google.android.material.button.MaterialButton
 class TaskAttachmentAdapter(
     private val onOpen: (TaskAttachment) -> Unit,
     private val onDelete: (TaskAttachment) -> Unit
-) : RecyclerView.Adapter<TaskAttachmentAdapter.Vh>() {
-    private val items = mutableListOf<TaskAttachment>()
-
-    fun submitList(newItems: List<TaskAttachment>) {
-        items.clear()
-        items.addAll(newItems)
-        notifyDataSetChanged()
-    }
+) : ListAdapter<TaskAttachment, TaskAttachmentAdapter.Vh>(DIFF_CALLBACK) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Vh {
         val view = LayoutInflater.from(parent.context).inflate(R.layout.item_task_attachment, parent, false)
@@ -29,10 +24,8 @@ class TaskAttachmentAdapter(
     }
 
     override fun onBindViewHolder(holder: Vh, position: Int) {
-        holder.bind(items[position])
+        holder.bind(getItem(position))
     }
-
-    override fun getItemCount(): Int = items.size
 
     inner class Vh(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val thumbnail: ImageView = itemView.findViewById(R.id.attachmentThumbnail)
@@ -46,6 +39,16 @@ class TaskAttachmentAdapter(
             itemView.setOnClickListener { onOpen(item) }
             openButton.setOnClickListener { onOpen(item) }
             deleteButton.setOnClickListener { onDelete(item) }
+        }
+    }
+
+    private companion object {
+        val DIFF_CALLBACK = object : DiffUtil.ItemCallback<TaskAttachment>() {
+            override fun areItemsTheSame(oldItem: TaskAttachment, newItem: TaskAttachment): Boolean =
+                if (oldItem.id > 0L && newItem.id > 0L) oldItem.id == newItem.id else oldItem.uri == newItem.uri
+
+            override fun areContentsTheSame(oldItem: TaskAttachment, newItem: TaskAttachment): Boolean =
+                oldItem == newItem
         }
     }
 }

@@ -53,6 +53,7 @@ class AiFileAnalysisActivity : AppCompatActivity() {
     private lateinit var commandService: AiRecordCommandService
 
     private lateinit var commandInput: TextInputEditText
+    private lateinit var sendCommandButton: MaterialButton
     private lateinit var supportText: TextView
     private lateinit var selectedNameText: TextView
     private lateinit var selectedMetaText: TextView
@@ -148,6 +149,7 @@ class AiFileAnalysisActivity : AppCompatActivity() {
         findViewById<com.google.android.material.appbar.MaterialToolbar>(R.id.fileAnalysisToolbar)
             .setNavigationOnClickListener { finish() }
         commandInput = findViewById(R.id.recordCommandInput)
+        sendCommandButton = findViewById(R.id.sendRecordCommandButton)
         supportText = findViewById(R.id.fileAnalysisSupportText)
         selectedNameText = findViewById(R.id.fileAnalysisSelectedNameText)
         selectedMetaText = findViewById(R.id.fileAnalysisSelectedMetaText)
@@ -171,6 +173,7 @@ class AiFileAnalysisActivity : AppCompatActivity() {
         warningsText = findViewById(R.id.fileAnalysisWarningsText)
 
         selectButton.setOnClickListener { chooseFile() }
+        sendCommandButton.setOnClickListener { runTextCommand() }
         analyzeButton.setOnClickListener { confirmAnalysis() }
         settingsButton.setOnClickListener { openAiSettings() }
         coursesButton.setOnClickListener { openCoursePreview() }
@@ -195,6 +198,7 @@ class AiFileAnalysisActivity : AppCompatActivity() {
         }
         commandRequestInFlight = true
         commandInput.isEnabled = false
+        sendCommandButton.isEnabled = false
         selectButton.isEnabled = false
         analyzeButton.isEnabled = false
         showBusy(R.string.ai_record_analyzing)
@@ -206,6 +210,7 @@ class AiFileAnalysisActivity : AppCompatActivity() {
             }
             commandRequestInFlight = false
             commandInput.isEnabled = true
+            sendCommandButton.isEnabled = true
             selectButton.isEnabled = true
             revalidateSelection()
             showIdle()

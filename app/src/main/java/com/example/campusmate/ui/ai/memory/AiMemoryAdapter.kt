@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.TextView
 import androidx.appcompat.widget.PopupMenu
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.example.campusmate.R
 import com.example.campusmate.data.model.AiMemory
@@ -23,8 +24,22 @@ internal class AiMemoryAdapter(
     var busy: Boolean = false
 
     fun submitList(items: List<AiMemory>) {
-        memories = items
-        notifyDataSetChanged()
+        val oldItems = memories
+        val newItems = items.toList()
+        val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+            override fun getOldListSize(): Int = oldItems.size + 1
+            override fun getNewListSize(): Int = newItems.size + 1
+            override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
+                if (oldItemPosition == 0 || newItemPosition == 0) return oldItemPosition == newItemPosition
+                return oldItems[oldItemPosition - 1].id == newItems[newItemPosition - 1].id
+            }
+            override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
+                if (oldItemPosition == 0 || newItemPosition == 0) return oldItemPosition == newItemPosition
+                return oldItems[oldItemPosition - 1] == newItems[newItemPosition - 1]
+            }
+        })
+        memories = newItems
+        diff.dispatchUpdatesTo(this)
     }
 
     fun refreshHeader() = notifyItemChanged(0)

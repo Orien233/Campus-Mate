@@ -8,6 +8,8 @@ import android.widget.CheckBox
 import android.widget.ImageButton
 import android.widget.PopupMenu
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.campusmate.R
 import com.example.campusmate.data.model.StudyTask
@@ -18,14 +20,7 @@ class TaskAdapter(
     private val onToggleDone: (StudyTask) -> Unit,
     private val onEditClick: (StudyTask) -> Unit,
     private val onDeleteClick: (StudyTask) -> Unit
-) : RecyclerView.Adapter<TaskAdapter.TaskViewHolder>() {
-    private val tasks = mutableListOf<TaskListItem>()
-
-    fun submitList(items: List<TaskListItem>) {
-        tasks.clear()
-        tasks.addAll(items)
-        notifyDataSetChanged()
-    }
+) : ListAdapter<TaskListItem, TaskAdapter.TaskViewHolder>(DIFF_CALLBACK) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TaskViewHolder {
         val view = LayoutInflater.from(parent.context).inflate(R.layout.item_task, parent, false)
@@ -33,10 +28,8 @@ class TaskAdapter(
     }
 
     override fun onBindViewHolder(holder: TaskViewHolder, position: Int) {
-        holder.bind(tasks[position])
+        holder.bind(getItem(position))
     }
-
-    override fun getItemCount(): Int = tasks.size
 
     inner class TaskViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val doneCheckBox: CheckBox = itemView.findViewById(R.id.taskDoneCheckBox)
@@ -87,6 +80,16 @@ class TaskAdapter(
                 }
                 show()
             }
+        }
+    }
+
+    private companion object {
+        val DIFF_CALLBACK = object : DiffUtil.ItemCallback<TaskListItem>() {
+            override fun areItemsTheSame(oldItem: TaskListItem, newItem: TaskListItem): Boolean =
+                oldItem.task.id == newItem.task.id
+
+            override fun areContentsTheSame(oldItem: TaskListItem, newItem: TaskListItem): Boolean =
+                oldItem == newItem
         }
     }
 }

@@ -154,9 +154,9 @@ class TaskListFragment : Fragment(R.layout.fragment_task_list) {
         val overdueCount = allTasks.count {
             it.status == StudyTask.STATUS_TODO && it.dueAt?.let { dueAt -> dueAt < now } == true
         }
-        todoCountText.text = todoCount.toString()
-        upcomingCountText.text = upcomingCount.toString()
-        overdueCountText.text = overdueCount.toString()
+        todoCountText.text = String.format(java.util.Locale.getDefault(), "%d", todoCount)
+        upcomingCountText.text = String.format(java.util.Locale.getDefault(), "%d", upcomingCount)
+        overdueCountText.text = String.format(java.util.Locale.getDefault(), "%d", overdueCount)
 
         val tasks = allTasks.filter { task ->
             when (filter) {

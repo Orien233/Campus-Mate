@@ -23,7 +23,7 @@
         android:ellipsize="end"
         android:maxLines="1"
         android:textColor="#E6FFFFFF"
-        android:textSize="10sp" />
+        android:textSize="11sp" />
 
     <TextView
         android:id="@+id/courseTimeText"
@@ -33,5 +33,5 @@
         android:ellipsize="end"
         android:maxLines="3"
         android:textColor="#F2FFFFFF"
-        android:textSize="10sp" />
+        android:textSize="11sp" />
 </LinearLayout>

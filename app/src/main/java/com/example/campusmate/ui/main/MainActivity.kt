@@ -3,6 +3,8 @@ package com.example.campusmate.ui.main
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import com.example.campusmate.R
@@ -21,6 +23,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var toolbar: MaterialToolbar
     private lateinit var bottomNavigationView: BottomNavigationView
     private var selectedItemId: Int = R.id.nav_dashboard
+    private var lastPrimaryTabId: Int = R.id.nav_dashboard
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,6 +36,9 @@ class MainActivity : AppCompatActivity() {
 
         selectedItemId = savedInstanceState?.getInt(KEY_SELECTED_ITEM)
             ?: intent.getIntExtra(EXTRA_START_DESTINATION, R.id.nav_dashboard)
+        lastPrimaryTabId = savedInstanceState?.getInt(KEY_LAST_PRIMARY_TAB)
+            ?: if (isBottomNavigationItem(selectedItemId)) selectedItemId else R.id.nav_dashboard
+
         bottomNavigationView.setOnItemSelectedListener { item ->
             showFragment(item.itemId)
             true
@@ -40,6 +46,20 @@ class MainActivity : AppCompatActivity() {
         bottomNavigationView.setOnItemReselectedListener { item ->
             showFragment(item.itemId)
         }
+
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    if (selectedItemId == R.id.nav_settings) {
+                        navigateTo(lastPrimaryTabId)
+                    } else {
+                        isEnabled = false
+                        onBackPressedDispatcher.onBackPressed()
+                    }
+                }
+            }
+        )
 
         if (!isBottomNavigationItem(selectedItemId)) {
             showFragment(selectedItemId)
@@ -51,6 +71,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        if (selectedItemId == R.id.nav_settings) return false
         menuInflater.inflate(R.menu.menu_main_toolbar, menu)
         return true
     }
@@ -65,8 +86,17 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onSupportNavigateUp(): Boolean {
+        if (selectedItemId == R.id.nav_settings) {
+            navigateTo(lastPrimaryTabId)
+            return true
+        }
+        return super.onSupportNavigateUp()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putInt(KEY_SELECTED_ITEM, selectedItemId)
+        outState.putInt(KEY_LAST_PRIMARY_TAB, lastPrimaryTabId)
         super.onSaveInstanceState(outState)
     }
 
@@ -96,7 +126,14 @@ class MainActivity : AppCompatActivity() {
         }
 
         selectedItemId = itemId
+        if (isBottomNavigationItem(itemId)) {
+            lastPrimaryTabId = itemId
+        }
+        val isSettings = itemId == R.id.nav_settings
+        bottomNavigationView.visibility = if (isSettings) View.GONE else View.VISIBLE
+        supportActionBar?.setDisplayHomeAsUpEnabled(isSettings)
         toolbar.title = getString(titleRes(itemId))
+        invalidateOptionsMenu()
     }
 
     private fun createFragment(itemId: Int): Fragment {
@@ -138,6 +175,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_SELECTED_ITEM = "selected_item"
+        private const val KEY_LAST_PRIMARY_TAB = "last_primary_tab"
         const val EXTRA_START_DESTINATION = "extra_start_destination"
         private const val TAG_DASHBOARD = "dashboard"
         private const val TAG_COURSES = "courses"

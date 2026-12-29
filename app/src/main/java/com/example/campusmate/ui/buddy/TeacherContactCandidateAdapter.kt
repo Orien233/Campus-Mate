@@ -5,6 +5,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.example.campusmate.R
 import com.google.android.material.card.MaterialCardView
@@ -16,9 +17,22 @@ class TeacherContactCandidateAdapter(
     private val items = mutableListOf<TeacherContactCandidateItem>()
 
     fun submitList(newItems: List<TeacherContactCandidateItem>) {
+        val oldItems = items.toList()
+        val updated = newItems.toList()
+        val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+            override fun getOldListSize(): Int = oldItems.size
+            override fun getNewListSize(): Int = updated.size
+            override fun areItemsTheSame(oldPos: Int, newPos: Int): Boolean {
+                val old = oldItems[oldPos]
+                val next = updated[newPos]
+                return old.name == next.name && old.profileUrl == next.profileUrl && old.email == next.email
+            }
+            override fun areContentsTheSame(oldPos: Int, newPos: Int): Boolean =
+                oldItems[oldPos] == updated[newPos]
+        })
         items.clear()
-        items.addAll(newItems)
-        notifyDataSetChanged()
+        items.addAll(updated)
+        diff.dispatchUpdatesTo(this)
     }
 
     fun selectedItems(): List<TeacherContactCandidateItem> = items.filter { it.selected }
