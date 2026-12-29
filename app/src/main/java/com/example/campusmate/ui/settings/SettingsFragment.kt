@@ -1,6 +1,7 @@
 package com.example.campusmate.ui.settings
 
 import android.Manifest
+import android.app.DatePickerDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Build
@@ -18,6 +19,7 @@ import com.example.campusmate.data.repository.DemoDataRepository
 import com.example.campusmate.data.repository.SettingsRepository
 import com.example.campusmate.data.repository.TaskRepository
 import com.example.campusmate.domain.reminder.AlarmReminderScheduler
+import com.example.campusmate.domain.schedule.SemesterWeekCalculator
 import com.example.campusmate.domain.weather.WeatherLocationResolver
 import com.example.campusmate.ui.buddy.BuddyListActivity
 import com.example.campusmate.ui.ai.memory.AiMemoryActivity
@@ -50,6 +52,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
     private lateinit var planEarliestTimeInput: TextInputEditText
     private lateinit var planLatestTimeInputLayout: TextInputLayout
     private lateinit var planLatestTimeInput: TextInputEditText
+    private lateinit var semesterStartStatusText: TextView
     private lateinit var weatherCityInputLayout: TextInputLayout
     private lateinit var weatherCityInput: TextInputEditText
     private lateinit var reminderSwitch: SwitchMaterial
@@ -125,6 +128,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         planEarliestTimeInput = view.findViewById(R.id.planEarliestTimeInput)
         planLatestTimeInputLayout = view.findViewById(R.id.planLatestTimeInputLayout)
         planLatestTimeInput = view.findViewById(R.id.planLatestTimeInput)
+        semesterStartStatusText = view.findViewById(R.id.semesterStartStatusText)
         weatherCityInputLayout = view.findViewById(R.id.weatherCityInputLayout)
         weatherCityInput = view.findViewById(R.id.weatherCityInput)
         reminderSwitch = view.findViewById(R.id.reminderSwitch)
@@ -149,6 +153,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         immersiveSwitch.isChecked = settingsRepository.isImmersiveModeEnabled()
         focusDndSwitch.isChecked = settingsRepository.isFocusDndEnabled()
         notificationFilterSwitch.isChecked = settingsRepository.isNotificationFilterEnabled()
+        refreshSemesterStartStatus()
         refreshWeatherLocationStatus()
     }
 
@@ -170,6 +175,15 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         }
         view.findViewById<MaterialButton>(R.id.savePlanTimeWindowButton).setOnClickListener {
             savePlanTimeWindow()
+        }
+        view.findViewById<MaterialButton>(R.id.pickSemesterStartButton).setOnClickListener {
+            showSemesterStartDatePicker()
+        }
+        view.findViewById<MaterialButton>(R.id.clearSemesterStartButton).setOnClickListener {
+            settingsRepository.setSemesterStartDate(null)
+            dashboardAdviceCacheRepository.clear()
+            refreshSemesterStartStatus()
+            showMessage(getString(R.string.settings_semester_start_cleared))
         }
         view.findViewById<MaterialButton>(R.id.saveWeatherCityButton).setOnClickListener {
             saveWeatherCity()
@@ -285,6 +299,40 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         planEarliestTimeInput.setText(settingsRepository.getPlanEarliestTime())
         planLatestTimeInput.setText(settingsRepository.getPlanLatestTime())
         showMessage(getString(R.string.settings_plan_time_window_saved))
+    }
+
+    private fun refreshSemesterStartStatus() {
+        val startDate = settingsRepository.getSemesterStartDate()
+        if (startDate == null) {
+            semesterStartStatusText.text = getString(R.string.settings_semester_start_unset)
+            return
+        }
+        val currentWeek = SemesterWeekCalculator.weekForDate(DateTimeUtils.todayDate(), startDate)
+        semesterStartStatusText.text = if (currentWeek != null) {
+            getString(R.string.settings_semester_start_active, startDate, currentWeek)
+        } else {
+            getString(R.string.settings_semester_start_future, startDate)
+        }
+    }
+
+    private fun showSemesterStartDatePicker() {
+        val cal = java.util.Calendar.getInstance()
+        settingsRepository.getSemesterStartDate()?.let { DateTimeUtils.parseDateMillis(it) }?.let {
+            cal.timeInMillis = it
+        }
+        DatePickerDialog(
+            requireContext(),
+            { _, year, month, dayOfMonth ->
+                val date = String.format(java.util.Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth)
+                settingsRepository.setSemesterStartDate(date)
+                dashboardAdviceCacheRepository.clear()
+                refreshSemesterStartStatus()
+                showMessage(getString(R.string.settings_semester_start_saved, date))
+            },
+            cal.get(java.util.Calendar.YEAR),
+            cal.get(java.util.Calendar.MONTH),
+            cal.get(java.util.Calendar.DAY_OF_MONTH)
+        ).show()
     }
 
     private fun saveWeatherCity() {

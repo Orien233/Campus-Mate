@@ -34,7 +34,8 @@ internal data class AiContextSettingsSource(
     val weatherCity: String,
     val sectionTimeSlots: List<SettingsSectionTimeSlot>,
     val zoneId: String,
-    val memoryEnabled: Boolean = false
+    val memoryEnabled: Boolean = false,
+    val semesterStartDate: String? = null
 )
 
 internal class RepositoryAiContextDataSource(context: Context) : AiContextDataSource {
@@ -75,7 +76,8 @@ internal class RepositoryAiContextDataSource(context: Context) : AiContextDataSo
             weatherCity = settingsRepository.getWeatherCity(),
             sectionTimeSlots = settingsRepository.getSectionTimeSlots(),
             zoneId = TimeZone.getDefault().id,
-            memoryEnabled = settingsRepository.isAiMemoryEnabled()
+            memoryEnabled = settingsRepository.isAiMemoryEnabled(),
+            semesterStartDate = settingsRepository.getSemesterStartDate()
         )
     }
 }

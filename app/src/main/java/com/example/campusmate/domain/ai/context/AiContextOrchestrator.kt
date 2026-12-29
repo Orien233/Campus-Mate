@@ -10,6 +10,7 @@ import com.example.campusmate.data.model.StudyRecord
 import com.example.campusmate.data.model.StudyTask
 import com.example.campusmate.data.repository.WeatherRepository
 import com.example.campusmate.domain.schedule.CourseTimeResolver
+import com.example.campusmate.domain.schedule.SemesterWeekCalculator
 import com.example.campusmate.domain.weather.WeatherResult
 import com.example.campusmate.util.DateTimeUtils
 
@@ -61,16 +62,28 @@ class AiContextOrchestrator internal constructor(
         var omittedPlans = 0
         val relevantCourseIds = mutableSetOf<Long>()
 
+        var hasUnresolvedCourseWeek = false
         val days = requestedDates.map { date ->
             val weekday = DateTimeUtils.weekdayForDate(date)
+            val resolvedWeek = SemesterWeekCalculator.weekForDate(date, settingsSource.semesterStartDate)
             val matchingCourses = coursesByWeekday[weekday]
                 .orEmpty()
+                .filter { course ->
+                    if (resolvedWeek == null) {
+                        true
+                    } else {
+                        SemesterWeekCalculator.isCourseActiveOnWeek(course, resolvedWeek)
+                    }
+                }
                 .sortedWith(
                     compareBy<Course>(Course::startSection)
                         .thenBy(Course::endSection)
                         .thenBy(Course::name)
                         .thenBy(Course::id)
                 )
+            if (resolvedWeek == null && matchingCourses.isNotEmpty()) {
+                hasUnresolvedCourseWeek = true
+            }
             relevantCourseIds += matchingCourses.map(Course::id)
             val selectedCourses = matchingCourses.take(policy.maxCoursesPerDay)
             omittedCourses += (matchingCourses.size - selectedCourses.size).coerceAtLeast(0)
@@ -163,7 +176,7 @@ class AiContextOrchestrator internal constructor(
                     )
                 )
             }
-            if (days.any { it.courses.isNotEmpty() }) {
+            if (hasUnresolvedCourseWeek) {
                 add(
                     AiContextWarning(
                         code = AiContextWarningCode.COURSE_WEEK_UNRESOLVED,
