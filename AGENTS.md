@@ -15,13 +15,13 @@ Agent 必须以真实文件为准，不得假设不存在的模块已经完成�
 - Android Gradle Plugin 来自 `gradle/libs.versions.toml`，当前为 `9.1.1`。
 - `app/build.gradle.kts` 当前配置：`applicationId = "com.example.campusmate"`、`minSdk = 33`、`targetSdk = 36`、`compileSdk = 36`、`compileSdkMinor = 1`（即 36.1）、`versionName = "1.0"`。
 - `CampusMateDbHelper.DATABASE_NAME = "campus_mate.db"`，`DATABASE_VERSION = 6`。
-- 当前测试版只支持全新 schema；完整 `onCreate` 创建 11 张业务表及索引。历史迁移 SQL 和对应测试已删除，`SQLiteOpenHelper` 必需的 `onUpgrade` 仅明确拒绝升级，不迁移、不删库重建。旧安装（含旧结构但同为版本 6）须用户自行卸载重装或清除应用数据；Agent 不实际清理设备数据。
-- Manifest 当前声明 `POST_NOTIFICATIONS`、`FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_DATA_SYNC`、`RECEIVE_BOOT_COMPLETED`、`SCHEDULE_EXACT_ALARM`、`CAMERA`、`ACCESS_NOTIFICATION_POLICY`、`INTERNET`、`ACCESS_COARSE_LOCATION`；相机硬件为 `required=false`；`allowBackup=false`。
-- 已使用 Jsoup 做课表 HTML 解析，ZXing 做二维码生成和扫码，AndroidX Security Crypto 做 LLM API Key 加密存储。
-- 已存在模块：Dashboard、首页 AI 建议、AI 内容整理（自然语言记录指令与单文件分析）、本地 RAG 记忆管理与成长路径、课程管理、任务管理、任务提醒、任务 AI 网页解析预填、课表导入、WebView 课表导入基础页、专注计时、翻转检测、前台服务、学习记录、热力图统计、设置页、学习计划、任务图片附件、学习名片、二维码、联系人、教师公开信息查询、天气定位、通知弱化/勿扰增强、LLM API 设置与 Client 基础设施、LLM 课表解析和 LLM 学习计划预览确认。
+- 当前测试版只支持全新 schema；完整 `onCreate` 创建 10 张业务表及索引（已移除 `user_profile`）。历史迁移 SQL 和对应测试已删除，`SQLiteOpenHelper` 必需的 `onUpgrade` 仅明确拒绝升级，不迁移、不删库重建。旧安装（含旧结构但同为版本 6）须用户自行卸载重装或清除应用数据；Agent 不实际清理设备数据。
+- Manifest 当前声明 `POST_NOTIFICATIONS`、`FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_DATA_SYNC`、`RECEIVE_BOOT_COMPLETED`、`SCHEDULE_EXACT_ALARM`、`ACCESS_NOTIFICATION_POLICY`、`INTERNET`、`ACCESS_COARSE_LOCATION`；已移除 `CAMERA` 权限与相机特性声明；`allowBackup=false`。
+- 已使用 Jsoup 做课表 HTML 解析，AndroidX Security Crypto 做 DeepSeek API Key 加密存储（已移除 ZXing 二维码依赖）。
+- 已存在模块：Dashboard（含快捷专注与可点击数据卡）、首页 AI 建议、AI 内容整理（自然语言记录指令与单文件分析）、本地 RAG 记忆管理与成长路径、课程管理、任务管理、任务提醒、任务 AI 网页解析预填、课表导入、WebView 课表导入基础页、专注计时（含进度环与快捷时长）、翻转检测、前台服务、学习记录、热力图统计、设置页、学习计划、任务图片附件、联系人列表、教师公开信息查询、天气定位、通知弱化/勿扰增强、DeepSeek LLM 设置与 Client 基础设施、LLM 课表解析和 LLM 学习计划预览确认。已移除学习名片、二维码生成/扫码加好友与 NFC。
 - 待实现或待增强模块：RAG 语义检索增强、项目展示页/技术点展示页、JSON 导出/备份、完整演示数据覆盖、真实教务系统 WebView 适配增强、学习计划按课程/考试生成和提醒、真实 AI 调用效果验证。
-- 当前不做登录、云同步、后端服务、头像/照片资料、聊天、动态、关注、点赞、评论或社交广场。
-- LLM 当前状态：设置页、预设、加密 Key 存储、连接测试、OpenAI-Compatible/Gemini Client、文本/图片/PDF 临时输入、`LlmScheduleParseService`、`LlmTaskParseService`、`LlmPlanGenerateService`、`LlmDashboardAdviceService`、`LlmFileAnalysisService` 和 `AiRecordCommandService` 已存在；课表、任务、计划和文件保持各自预览确认流程；自然语言记录指令统一进入 `AiRecordChangePreviewActivity`，确认后由 Repository 逐项应用。
+- 当前不做登录、云同步、后端服务、头像/照片资料、个人名片/二维码/NFC 社交、聊天、动态、关注、点赞、评论或社交广场。
+- LLM 当前状态：已收窄为仅维护 DeepSeek（移除 Gemini Client 及其他服务商预设）；Base URL 默认 `https://api.deepseek.com`（允许编辑 HTTPS 地址），模型提供 `deepseek-flash`（支持纯文本与 JPEG/PNG/WebP/GIF 图片）、`deepseek-v4-pro` / `deepseek-chat` / `deepseek-reasoner`（仅纯文本，其中 `deepseek-reasoner` 自动省略 `temperature`）及自定义模型名；DeepSeek 对话接口不支持内联 PDF，已移除内联 PDF 路径。课表、任务、计划和文件保持各自预览确认流程；自然语言记录指令统一进入 `AiRecordChangePreviewActivity`，确认后由 Repository 逐项应用。
 - 根目录 `icon.png` 是应用图标原始设计源，必须保持 Git 跟踪；launcher 密度资源可由该原图确定性再生成，不得重新加入忽略规则。
 - 当前工作目录未检测到 `.git` 元数据时，Agent 不得声称已创建分支、提交或推送。
 - 根目录存在 `local.properties`，但 `.gitignore` 已排除；Agent 不得提交或要求提交该文件。
