@@ -1,5 +1,7 @@
 package com.example.campusmate.data.model.llm
 
+import com.example.campusmate.domain.llm.LlmProviderPresets
+
 data class LlmProviderConfig(
     val enabled: Boolean = false,
     val scheduleParseEnabled: Boolean = true,
@@ -8,13 +10,13 @@ data class LlmProviderConfig(
     val dashboardAdviceEnabled: Boolean = true,
     val fileAnalysisEnabled: Boolean = true,
     val teacherLookupEnabled: Boolean = false,
-    val multimodalCapability: LlmMultimodalCapability = LlmMultimodalCapability.TEXT_ONLY,
+    val multimodalCapability: LlmMultimodalCapability = LlmMultimodalCapability.IMAGE_INPUT,
     val scheduleParseMode: LlmScheduleParseMode = LlmScheduleParseMode.LLM_FIRST_FALLBACK_LOCAL,
-    val providerPresetId: String = "deepseek",
+    val providerPresetId: String = LlmProviderPresets.ID_DEEPSEEK,
     val providerType: LlmProviderType = LlmProviderType.OPENAI_COMPATIBLE,
-    val displayName: String = "DeepSeek",
-    val baseUrl: String = "https://api.deepseek.com",
-    val model: String = "deepseek-chat",
+    val displayName: String = LlmProviderPresets.DISPLAY_NAME_DEEPSEEK,
+    val baseUrl: String = LlmProviderPresets.DEFAULT_BASE_URL,
+    val model: String = LlmProviderPresets.DEFAULT_MODEL,
     val authHeaderType: LlmAuthHeaderType = LlmAuthHeaderType.BEARER_AUTHORIZATION,
     val temperature: Float = 0.2f,
     val timeoutMillis: Int = 30_000,

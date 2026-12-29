@@ -34,8 +34,7 @@ data class AiSelectedFile(
 
 enum class AiFileKind {
     TEXT,
-    IMAGE,
-    PDF
+    IMAGE
 }
 
 enum class AiFileInputError {

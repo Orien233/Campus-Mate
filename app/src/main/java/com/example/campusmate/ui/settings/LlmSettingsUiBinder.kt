@@ -8,7 +8,6 @@ import com.example.campusmate.R
 import com.example.campusmate.data.model.llm.LlmAuthHeaderType
 import com.example.campusmate.data.model.llm.LlmMultimodalCapability
 import com.example.campusmate.data.model.llm.LlmProviderConfig
-import com.example.campusmate.data.model.llm.LlmProviderPreset
 import com.example.campusmate.data.model.llm.LlmProviderType
 import com.example.campusmate.data.repository.LlmSettingsRepository
 import com.example.campusmate.domain.llm.LlmClientFactory
@@ -39,13 +38,12 @@ class LlmSettingsUiBinder(
     private lateinit var dashboardAdviceSwitch: SwitchMaterial
     private lateinit var fileAnalysisSwitch: SwitchMaterial
     private lateinit var teacherLookupSwitch: SwitchMaterial
-    private lateinit var providerInput: MaterialAutoCompleteTextView
     private lateinit var baseUrlInputLayout: TextInputLayout
     private lateinit var baseUrlInput: TextInputEditText
     private lateinit var modelInputLayout: TextInputLayout
-    private lateinit var modelInput: TextInputEditText
+    private lateinit var modelInput: MaterialAutoCompleteTextView
+    private lateinit var multimodalCapabilityInputLayout: TextInputLayout
     private lateinit var multimodalCapabilityInput: MaterialAutoCompleteTextView
-    private lateinit var authHeaderInput: MaterialAutoCompleteTextView
     private lateinit var apiKeyInput: TextInputEditText
     private lateinit var apiKeyStatusText: TextView
     private lateinit var temperatureInputLayout: TextInputLayout
@@ -62,14 +60,12 @@ class LlmSettingsUiBinder(
     private lateinit var advancedToggleButton: MaterialButton
     private lateinit var advancedSettingsContainer: View
 
-    private var selectedPreset: LlmProviderPreset = LlmProviderPresets.default
     private var advancedExpanded: Boolean = false
     private var capabilityModel: String = ""
 
     fun bind() {
         bindViews()
-        setupProviderDropdown()
-        setupAuthHeaderDropdown()
+        setupModelDropdown()
         setupMultimodalCapabilityDropdown()
         bindCurrentSettings()
         setupActions()
@@ -87,13 +83,12 @@ class LlmSettingsUiBinder(
         dashboardAdviceSwitch = rootView.findViewById(R.id.llmDashboardAdviceSwitch)
         fileAnalysisSwitch = rootView.findViewById(R.id.llmFileAnalysisSwitch)
         teacherLookupSwitch = rootView.findViewById(R.id.llmTeacherLookupSwitch)
-        providerInput = rootView.findViewById(R.id.llmProviderInput)
         baseUrlInputLayout = rootView.findViewById(R.id.llmBaseUrlInputLayout)
         baseUrlInput = rootView.findViewById(R.id.llmBaseUrlInput)
         modelInputLayout = rootView.findViewById(R.id.llmModelInputLayout)
         modelInput = rootView.findViewById(R.id.llmModelInput)
+        multimodalCapabilityInputLayout = rootView.findViewById(R.id.llmMultimodalCapabilityInputLayout)
         multimodalCapabilityInput = rootView.findViewById(R.id.llmMultimodalCapabilityInput)
-        authHeaderInput = rootView.findViewById(R.id.llmAuthHeaderInput)
         apiKeyInput = rootView.findViewById(R.id.llmApiKeyInput)
         apiKeyStatusText = rootView.findViewById(R.id.llmApiKeyStatusText)
         temperatureInputLayout = rootView.findViewById(R.id.llmTemperatureInputLayout)
@@ -111,29 +106,18 @@ class LlmSettingsUiBinder(
         advancedSettingsContainer = rootView.findViewById(R.id.llmAdvancedSettingsContainer)
     }
 
-    private fun setupProviderDropdown() {
-        providerInput.setAdapter(
+    private fun setupModelDropdown() {
+        modelInput.setAdapter(
             ArrayAdapter(
                 fragment.requireContext(),
                 android.R.layout.simple_dropdown_item_1line,
-                LlmProviderPresets.all.map { it.displayName }
+                LlmProviderPresets.models.map { it.id }
             )
         )
-        providerInput.setOnItemClickListener { _, _, position, _ ->
-            applyPreset(LlmProviderPresets.all[position])
-        }
-    }
-
-    private fun setupAuthHeaderDropdown() {
-        authHeaderInput.setAdapter(
-            ArrayAdapter(
-                fragment.requireContext(),
-                android.R.layout.simple_dropdown_item_1line,
-                authHeaderOptions().map { it.first }
-            )
-        )
-        authHeaderInput.setOnClickListener {
-            authHeaderInput.showDropDown()
+        modelInput.setOnItemClickListener { _, _, position, _ ->
+            val spec = LlmProviderPresets.models[position]
+            modelInput.setText(spec.id, false)
+            syncCapabilityForModel(spec.id, resetCustomToTextOnly = true)
         }
     }
 
@@ -146,7 +130,9 @@ class LlmSettingsUiBinder(
             )
         )
         multimodalCapabilityInput.setOnClickListener {
-            multimodalCapabilityInput.showDropDown()
+            if (multimodalCapabilityInput.isEnabled) {
+                multimodalCapabilityInput.showDropDown()
+            }
         }
         multimodalCapabilityInput.setOnItemClickListener { _, _, _, _ ->
             capabilityModel = modelInput.text?.toString()?.trim().orEmpty()
@@ -155,7 +141,6 @@ class LlmSettingsUiBinder(
 
     private fun bindCurrentSettings() {
         val config = repository.getConfig()
-        selectedPreset = LlmProviderPresets.findById(config.providerPresetId) ?: LlmProviderPresets.default
         enabledSwitch.isChecked = config.enabled
         scheduleParseSwitch.isChecked = config.scheduleParseEnabled
         taskParseSwitch.isChecked = config.taskParseEnabled
@@ -163,16 +148,17 @@ class LlmSettingsUiBinder(
         dashboardAdviceSwitch.isChecked = config.dashboardAdviceEnabled
         fileAnalysisSwitch.isChecked = config.fileAnalysisEnabled
         teacherLookupSwitch.isChecked = config.teacherLookupEnabled
-        providerInput.setText(selectedPreset.displayName, false)
         baseUrlInput.setText(config.baseUrl)
-        modelInput.setText(config.model)
-        multimodalCapabilityInput.setText(multimodalCapabilityLabel(config.multimodalCapability), false)
+        modelInput.setText(config.model, false)
         capabilityModel = config.model.trim()
-        authHeaderInput.setText(authHeaderLabel(config.authHeaderType), false)
+        syncCapabilityForModel(
+            modelId = config.model,
+            resetCustomToTextOnly = false,
+            fallbackCustomCapability = config.multimodalCapability
+        )
         temperatureInput.setText(config.temperature.toString())
         timeoutInput.setText(config.timeoutMillis.toString())
         maxTokensInput.setText(config.maxOutputTokens.toString())
-        presetNotesText.text = selectedPreset.notes
         bindApiKeyStatus()
     }
 
@@ -199,13 +185,12 @@ class LlmSettingsUiBinder(
         modelInput.setOnFocusChangeListener { _, hasFocus ->
             if (!hasFocus) {
                 val currentModel = modelInput.text?.toString()?.trim().orEmpty()
-                if (!currentModel.equals(capabilityModel, ignoreCase = true)) {
-                    multimodalCapabilityInput.setText(
-                        multimodalCapabilityLabel(LlmMultimodalCapability.TEXT_ONLY),
-                        false
-                    )
-                    capabilityModel = currentModel
-                }
+                val modelChanged = !currentModel.equals(capabilityModel, ignoreCase = true)
+                syncCapabilityForModel(
+                    modelId = currentModel,
+                    resetCustomToTextOnly = modelChanged,
+                    fallbackCustomCapability = resolveMultimodalCapability()
+                )
             }
         }
         saveButton.setOnClickListener { saveSettings() }
@@ -217,8 +202,13 @@ class LlmSettingsUiBinder(
             showMessage(fragment.getString(R.string.settings_llm_api_key_cleared))
         }
         restorePresetButton.setOnClickListener {
-            applyPreset(selectedPreset)
-            showMessage(fragment.getString(R.string.settings_llm_preset_restored, selectedPreset.displayName))
+            restoreDeepSeekDefaults()
+            showMessage(
+                fragment.getString(
+                    R.string.settings_llm_preset_restored,
+                    LlmProviderPresets.DISPLAY_NAME_DEEPSEEK
+                )
+            )
         }
         advancedToggleButton.setOnClickListener {
             advancedExpanded = !advancedExpanded
@@ -233,19 +223,45 @@ class LlmSettingsUiBinder(
         }
     }
 
-    private fun applyPreset(preset: LlmProviderPreset) {
-        selectedPreset = preset
-        providerInput.setText(preset.displayName, false)
+    private fun restoreDeepSeekDefaults() {
+        val preset = LlmProviderPresets.deepSeek
         baseUrlInput.setText(preset.baseUrl)
-        modelInput.setText(preset.defaultModel)
-        multimodalCapabilityInput.setText(
-            multimodalCapabilityLabel(LlmMultimodalCapability.TEXT_ONLY),
-            false
-        )
-        capabilityModel = preset.defaultModel.trim()
-        authHeaderInput.setText(authHeaderLabel(preset.authHeaderType), false)
-        presetNotesText.text = preset.notes
+        modelInput.setText(preset.defaultModel, false)
+        syncCapabilityForModel(preset.defaultModel, resetCustomToTextOnly = true)
         clearInputErrors()
+    }
+
+    private fun syncCapabilityForModel(
+        modelId: String,
+        resetCustomToTextOnly: Boolean,
+        fallbackCustomCapability: LlmMultimodalCapability = LlmMultimodalCapability.TEXT_ONLY
+    ) {
+        val trimmed = modelId.trim()
+        capabilityModel = trimmed
+        val spec = LlmProviderPresets.findModel(trimmed)
+        if (spec != null) {
+            multimodalCapabilityInput.setText(multimodalCapabilityLabel(spec.capability), false)
+            multimodalCapabilityInput.isEnabled = false
+            multimodalCapabilityInputLayout.isEnabled = false
+            multimodalCapabilityInputLayout.helperText = spec.summary
+            presetNotesText.text = fragment.getString(
+                R.string.settings_llm_deepseek_notes,
+                spec.id,
+                spec.summary
+            )
+        } else {
+            val capability = if (resetCustomToTextOnly) {
+                LlmMultimodalCapability.TEXT_ONLY
+            } else {
+                fallbackCustomCapability
+            }
+            multimodalCapabilityInput.setText(multimodalCapabilityLabel(capability), false)
+            multimodalCapabilityInput.isEnabled = true
+            multimodalCapabilityInputLayout.isEnabled = true
+            multimodalCapabilityInputLayout.helperText =
+                fragment.getString(R.string.settings_llm_multimodal_capability_help)
+            presetNotesText.text = LlmProviderPresets.deepSeek.notes
+        }
     }
 
     private fun saveSettings() {
@@ -288,28 +304,20 @@ class LlmSettingsUiBinder(
 
     private fun readConfigFromInputs(requireEndpoint: Boolean): LlmProviderConfig? {
         clearInputErrors()
-        val preset = resolveSelectedPreset()
-        selectedPreset = preset
         val baseUrl = baseUrlInput.text?.toString()?.trim().orEmpty()
         val model = modelInput.text?.toString()?.trim().orEmpty()
-        val providerType = if (preset.id == LlmProviderPresets.ID_CUSTOM) {
-            LlmProviderType.CUSTOM_OPENAI_COMPATIBLE
-        } else {
-            preset.providerType
-        }
 
-        val endpointRequired = requireEndpoint || providerType == LlmProviderType.CUSTOM_OPENAI_COMPATIBLE
-        if (endpointRequired && baseUrl.isBlank()) {
+        if (requireEndpoint && baseUrl.isBlank()) {
             baseUrlInputLayout.error = fragment.getString(R.string.settings_llm_base_url_required)
             return null
         }
-        if (endpointRequired) {
+        if (baseUrl.isNotBlank()) {
             LlmHttpUtils.validateHttpsEndpoint(baseUrl)?.let { error ->
                 baseUrlInputLayout.error = error
                 return null
             }
         }
-        if (endpointRequired && model.isBlank()) {
+        if (requireEndpoint && model.isBlank()) {
             modelInputLayout.error = fragment.getString(R.string.settings_llm_model_required)
             return null
         }
@@ -317,6 +325,8 @@ class LlmSettingsUiBinder(
         val temperature = readFloat(temperatureInput, temperatureInputLayout, 0f, 2f) ?: return null
         val timeoutMillis = readInt(timeoutInput, timeoutInputLayout, 1_000, 120_000) ?: return null
         val maxTokens = readInt(maxTokensInput, maxTokensInputLayout, 1, 32_768) ?: return null
+        val normalizedModel = model.ifBlank { LlmProviderPresets.DEFAULT_MODEL }
+        val normalizedBaseUrl = baseUrl.ifBlank { LlmProviderPresets.DEFAULT_BASE_URL }
 
         return LlmProviderConfig(
             enabled = enabledSwitch.isChecked,
@@ -326,13 +336,16 @@ class LlmSettingsUiBinder(
             dashboardAdviceEnabled = dashboardAdviceSwitch.isChecked,
             fileAnalysisEnabled = fileAnalysisSwitch.isChecked,
             teacherLookupEnabled = teacherLookupSwitch.isChecked,
-            multimodalCapability = resolveMultimodalCapability(),
-            providerPresetId = preset.id,
-            providerType = providerType,
-            displayName = preset.displayName,
-            baseUrl = baseUrl,
-            model = model,
-            authHeaderType = resolveAuthHeaderType(),
+            multimodalCapability = LlmProviderPresets.resolveCapability(
+                normalizedModel,
+                resolveMultimodalCapability()
+            ),
+            providerPresetId = LlmProviderPresets.ID_DEEPSEEK,
+            providerType = LlmProviderType.OPENAI_COMPATIBLE,
+            displayName = LlmProviderPresets.DISPLAY_NAME_DEEPSEEK,
+            baseUrl = normalizedBaseUrl,
+            model = normalizedModel,
+            authHeaderType = LlmAuthHeaderType.BEARER_AUTHORIZATION,
             temperature = temperature,
             timeoutMillis = timeoutMillis,
             maxOutputTokens = maxTokens
@@ -384,35 +397,12 @@ class LlmSettingsUiBinder(
         }
     }
 
-    private fun resolveSelectedPreset(): LlmProviderPreset {
-        val displayName = providerInput.text?.toString().orEmpty()
-        return LlmProviderPresets.all.firstOrNull { it.displayName == displayName } ?: selectedPreset
-    }
-
-    private fun authHeaderOptions(): List<Pair<String, LlmAuthHeaderType>> {
-        return listOf(
-            fragment.getString(R.string.settings_llm_auth_bearer) to LlmAuthHeaderType.BEARER_AUTHORIZATION,
-            fragment.getString(R.string.settings_llm_auth_google) to LlmAuthHeaderType.X_GOOG_API_KEY
-        )
-    }
-
-    private fun authHeaderLabel(type: LlmAuthHeaderType): String {
-        return authHeaderOptions().first { it.second == type }.first
-    }
-
-    private fun resolveAuthHeaderType(): LlmAuthHeaderType {
-        val label = authHeaderInput.text?.toString().orEmpty()
-        return authHeaderOptions().firstOrNull { it.first == label }?.second ?: selectedPreset.authHeaderType
-    }
-
     private fun multimodalCapabilityOptions(): List<Pair<String, LlmMultimodalCapability>> {
         return listOf(
             fragment.getString(R.string.settings_llm_multimodal_text_only) to
                 LlmMultimodalCapability.TEXT_ONLY,
             fragment.getString(R.string.settings_llm_multimodal_images) to
-                LlmMultimodalCapability.IMAGE_INPUT,
-            fragment.getString(R.string.settings_llm_multimodal_images_files) to
-                LlmMultimodalCapability.IMAGE_AND_FILE_INPUT
+                LlmMultimodalCapability.IMAGE_INPUT
         )
     }
 

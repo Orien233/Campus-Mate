@@ -95,6 +95,7 @@ class LlmFileAnalysisServiceTest {
                 LlmProviderConfig(
                     enabled = true,
                     fileAnalysisEnabled = true,
+                    model = "deepseek-v4-pro",
                     multimodalCapability = LlmMultimodalCapability.TEXT_ONLY
                 ),
                 "key"

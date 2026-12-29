@@ -18,7 +18,11 @@ object OpenAiCompatibleRequestBuilder {
     }
 
     fun buildBody(request: LlmGenerateRequest, config: LlmProviderConfig): String {
-        LlmInlineDataPolicy.requireValid(request.inlineData, config.multimodalCapability)
+        val effectiveCapability = LlmProviderPresets.resolveCapability(
+            config.model,
+            config.multimodalCapability
+        )
+        LlmInlineDataPolicy.requireValid(request.inlineData, effectiveCapability)
         val userContent: Any = if (request.inlineData.isEmpty()) {
             request.userPrompt
         } else {
@@ -30,7 +34,7 @@ object OpenAiCompatibleRequestBuilder {
                 )
                 .apply {
                     request.inlineData.forEach { item ->
-                        put(item.toOpenAiContentPart())
+                        put(item.toDeepSeekImageContentPart())
                     }
                 }
         }
@@ -46,36 +50,29 @@ object OpenAiCompatibleRequestBuilder {
                     .put("content", userContent)
             )
 
-        return JSONObject()
-            .put("model", config.model.trim())
-            .put("messages", messages)
-            .put("temperature", config.temperature.toDouble())
-            .put("max_tokens", config.maxOutputTokens)
-            .put("stream", false)
-            .toString()
+        return JSONObject().apply {
+            put("model", config.model.trim())
+            put("messages", messages)
+            if (LlmProviderPresets.supportsTemperature(config.model)) {
+                put("temperature", config.temperature.toDouble())
+            }
+            put("max_tokens", config.maxOutputTokens)
+            put("stream", false)
+        }.toString()
     }
 
-    private fun LlmInlineData.toOpenAiContentPart(): JSONObject {
+    private fun LlmInlineData.toDeepSeekImageContentPart(): JSONObject {
         val normalizedMimeType = mimeType.trim().lowercase()
-        val encoded = Base64.getEncoder().encodeToString(bytes)
-        return if (normalizedMimeType.startsWith("image/")) {
-            JSONObject()
-                .put("type", "image_url")
-                .put(
-                    "image_url",
-                    JSONObject()
-                        .put("url", "data:$normalizedMimeType;base64,$encoded")
-                        .put("detail", "auto")
-                )
-        } else {
-            JSONObject()
-                .put("type", "file")
-                .put(
-                    "file",
-                    JSONObject()
-                        .put("filename", "campusmate-upload.pdf")
-                        .put("file_data", encoded)
-                )
+        require(normalizedMimeType.startsWith("image/")) {
+            "DeepSeek Chat Completions only supports inline image_url content parts."
         }
+        val encoded = Base64.getEncoder().encodeToString(bytes)
+        return JSONObject()
+            .put("type", "image_url")
+            .put(
+                "image_url",
+                JSONObject()
+                    .put("url", "data:$normalizedMimeType;base64,$encoded")
+            )
     }
 }

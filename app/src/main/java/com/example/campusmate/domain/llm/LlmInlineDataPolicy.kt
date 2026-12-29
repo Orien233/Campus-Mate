@@ -11,8 +11,7 @@ object LlmInlineDataPolicy {
         "image/jpeg",
         "image/png",
         "image/webp",
-        "image/gif",
-        "application/pdf"
+        "image/gif"
     )
 
     fun validate(

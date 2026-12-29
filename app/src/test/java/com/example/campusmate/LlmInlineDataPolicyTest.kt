@@ -20,7 +20,7 @@ class LlmInlineDataPolicyTest {
     }
 
     @Test
-    fun capabilityMustExplicitlyCoverMimeType() {
+    fun capabilityCoversImagesOnlyAndRejectsPdf() {
         val image = LlmInlineData("image/jpeg", byteArrayOf(1))
         val pdf = LlmInlineData("application/pdf", byteArrayOf(1))
 
@@ -32,14 +32,8 @@ class LlmInlineDataPolicyTest {
             LlmInlineDataPolicy.validate(listOf(image), LlmMultimodalCapability.IMAGE_INPUT)
         )
         assertEquals(
-            LlmInlineDataError.CAPABILITY_MISMATCH,
+            LlmInlineDataError.UNSUPPORTED_MIME,
             LlmInlineDataPolicy.validate(listOf(pdf), LlmMultimodalCapability.IMAGE_INPUT)
-        )
-        assertNull(
-            LlmInlineDataPolicy.validate(
-                listOf(pdf),
-                LlmMultimodalCapability.IMAGE_AND_FILE_INPUT
-            )
         )
     }
 
@@ -56,7 +50,7 @@ class LlmInlineDataPolicyTest {
             LlmInlineDataError.UNSUPPORTED_MIME,
             LlmInlineDataPolicy.validate(
                 listOf(LlmInlineData("application/zip", byteArrayOf(1))),
-                LlmMultimodalCapability.IMAGE_AND_FILE_INPUT
+                LlmMultimodalCapability.IMAGE_INPUT
             )
         )
         assertEquals(

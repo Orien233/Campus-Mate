@@ -10,10 +10,11 @@ import org.junit.Test
 
 class AiFileInputPolicyTest {
     @Test
-    fun resolveKind_acceptsOnlyDeclaredMimeTypesAndSafeExtensionFallbacks() {
+    fun resolveKind_acceptsTextAndImageOnlyAndRejectsPdf() {
         assertEquals(AiFileKind.TEXT, AiFileInputPolicy.resolveKind("text/plain", "notes.bin"))
         assertEquals(AiFileKind.IMAGE, AiFileInputPolicy.resolveKind("image/png", "image.bin"))
-        assertEquals(AiFileKind.PDF, AiFileInputPolicy.resolveKind("application/pdf", "paper.bin"))
+        assertNull(AiFileInputPolicy.resolveKind("application/pdf", "paper.pdf"))
+        assertNull(AiFileInputPolicy.resolveKind(null, "paper.pdf"))
         assertNull(AiFileInputPolicy.resolveKind("text/calendar", "calendar.txt"))
         assertNull(AiFileInputPolicy.resolveKind("text/vcard", "contact.txt"))
         assertEquals(AiFileKind.TEXT, AiFileInputPolicy.resolveKind(null, "notes.md"))
@@ -30,21 +31,13 @@ class AiFileInputPolicyTest {
             AiFileInputPolicy.normalizedMimeType(AiFileKind.IMAGE, "image/jpg", "photo.jpg")
         )
         assertEquals(
-            "application/pdf",
-            AiFileInputPolicy.normalizedMimeType(
-                AiFileKind.PDF,
-                "application/octet-stream",
-                "paper.pdf"
-            )
-        )
-        assertEquals(
             "application/json",
             AiFileInputPolicy.normalizedMimeType(AiFileKind.TEXT, null, "context.json")
         )
     }
 
     @Test
-    fun validate_enforcesSizeAndUserDeclaredCapability() {
+    fun validate_enforcesSizeAndModelCapability() {
         assertNull(
             AiFileInputPolicy.validate(
                 AiFileKind.TEXT,
@@ -73,21 +66,6 @@ class AiFileInputPolicyTest {
                 AiFileKind.IMAGE,
                 1L,
                 LlmMultimodalCapability.IMAGE_INPUT
-            )
-        )
-        assertEquals(
-            AiFileInputError.CAPABILITY_MISMATCH,
-            AiFileInputPolicy.validate(
-                AiFileKind.PDF,
-                1L,
-                LlmMultimodalCapability.IMAGE_INPUT
-            )
-        )
-        assertNull(
-            AiFileInputPolicy.validate(
-                AiFileKind.PDF,
-                1L,
-                LlmMultimodalCapability.IMAGE_AND_FILE_INPUT
             )
         )
     }

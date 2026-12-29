@@ -487,10 +487,8 @@ class AiFileAnalysisActivity : AppCompatActivity() {
     private fun bindCapabilitySummary() {
         val config = settingsRepository.getConfig()
         supportText.text = when (config.multimodalCapability) {
-            LlmMultimodalCapability.TEXT_ONLY -> getString(R.string.ai_file_support_text_only)
-            LlmMultimodalCapability.IMAGE_INPUT -> getString(R.string.ai_file_support_images)
-            LlmMultimodalCapability.IMAGE_AND_FILE_INPUT ->
-                getString(R.string.ai_file_support_images_pdf)
+            LlmMultimodalCapability.TEXT_ONLY -> getString(R.string.ai_file_support_text_only, config.model)
+            LlmMultimodalCapability.IMAGE_INPUT -> getString(R.string.ai_file_support_images, config.model)
         }
     }
 

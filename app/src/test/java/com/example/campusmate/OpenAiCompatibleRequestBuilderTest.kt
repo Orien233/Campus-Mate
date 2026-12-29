@@ -1,7 +1,7 @@
 package com.example.campusmate
 
-import com.example.campusmate.data.model.llm.LlmProviderConfig
 import com.example.campusmate.data.model.llm.LlmMultimodalCapability
+import com.example.campusmate.data.model.llm.LlmProviderConfig
 import com.example.campusmate.domain.llm.LlmGenerateRequest
 import com.example.campusmate.domain.llm.LlmInlineData
 import com.example.campusmate.domain.llm.OpenAiCompatibleRequestBuilder
@@ -14,9 +14,9 @@ import org.junit.Test
 class OpenAiCompatibleRequestBuilderTest {
     @Test
     fun buildUrlDoesNotCreateDoubleSlash() {
-        val url = OpenAiCompatibleRequestBuilder.buildUrl("https://example.com/v1/")
+        val url = OpenAiCompatibleRequestBuilder.buildUrl("https://api.deepseek.com/")
 
-        assertEquals("https://example.com/v1/chat/completions", url)
+        assertEquals("https://api.deepseek.com/chat/completions", url)
     }
 
     @Test
@@ -27,11 +27,11 @@ class OpenAiCompatibleRequestBuilderTest {
                 userPrompt = "user",
                 responseJsonOnly = true
             ),
-            config = LlmProviderConfig(model = "test-model", temperature = 0.2f)
+            config = LlmProviderConfig(model = "deepseek-flash", temperature = 0.2f)
         )
         val json = JSONObject(body)
 
-        assertEquals("test-model", json.getString("model"))
+        assertEquals("deepseek-flash", json.getString("model"))
         assertEquals(0.2, json.getDouble("temperature"), 0.0001)
         assertFalse(json.getBoolean("stream"))
         assertEquals(2, json.getJSONArray("messages").length())
@@ -41,7 +41,19 @@ class OpenAiCompatibleRequestBuilderTest {
     }
 
     @Test
-    fun buildBodyEncodesImageAsUserContentPart() {
+    fun buildBodyOmitsTemperatureForDeepSeekReasoner() {
+        val body = OpenAiCompatibleRequestBuilder.buildBody(
+            request = LlmGenerateRequest(systemPrompt = "system", userPrompt = "user"),
+            config = LlmProviderConfig(model = "deepseek-reasoner", temperature = 0.5f)
+        )
+        val json = JSONObject(body)
+
+        assertEquals("deepseek-reasoner", json.getString("model"))
+        assertFalse(json.has("temperature"))
+    }
+
+    @Test
+    fun buildBodyEncodesImageAsDeepSeekImageUrlPart() {
         val body = OpenAiCompatibleRequestBuilder.buildBody(
             request = LlmGenerateRequest(
                 systemPrompt = "system",
@@ -49,7 +61,7 @@ class OpenAiCompatibleRequestBuilderTest {
                 inlineData = listOf(LlmInlineData("image/png", byteArrayOf(1, 2, 3)))
             ),
             config = LlmProviderConfig(
-                model = "vision-model",
+                model = "deepseek-flash",
                 multimodalCapability = LlmMultimodalCapability.IMAGE_INPUT
             )
         )
@@ -66,27 +78,33 @@ class OpenAiCompatibleRequestBuilderTest {
         )
     }
 
-    @Test
-    fun buildBodyEncodesPdfAsGenericFilePart() {
-        val body = OpenAiCompatibleRequestBuilder.buildBody(
+    @Test(expected = IllegalArgumentException::class)
+    fun buildBodyRejectsInlinePdf() {
+        OpenAiCompatibleRequestBuilder.buildBody(
             request = LlmGenerateRequest(
                 systemPrompt = "system",
                 userPrompt = "analyze",
                 inlineData = listOf(LlmInlineData("application/pdf", byteArrayOf(1, 2, 3)))
             ),
             config = LlmProviderConfig(
-                multimodalCapability = LlmMultimodalCapability.IMAGE_AND_FILE_INPUT
+                model = "deepseek-flash",
+                multimodalCapability = LlmMultimodalCapability.IMAGE_INPUT
             )
         )
+    }
 
-        val file = JSONObject(body)
-            .getJSONArray("messages")
-            .getJSONObject(1)
-            .getJSONArray("content")
-            .getJSONObject(1)
-            .getJSONObject("file")
-        assertEquals("campusmate-upload.pdf", file.getString("filename"))
-        assertEquals("AQID", file.getString("file_data"))
-        assertFalse(body.contains("C:\\"))
+    @Test(expected = IllegalArgumentException::class)
+    fun buildBodyRejectsImageOnTextOnlyDeepSeekPro() {
+        OpenAiCompatibleRequestBuilder.buildBody(
+            request = LlmGenerateRequest(
+                systemPrompt = "system",
+                userPrompt = "analyze",
+                inlineData = listOf(LlmInlineData("image/png", byteArrayOf(1, 2, 3)))
+            ),
+            config = LlmProviderConfig(
+                model = "deepseek-v4-pro",
+                multimodalCapability = LlmMultimodalCapability.IMAGE_INPUT
+            )
+        )
     }
 }
