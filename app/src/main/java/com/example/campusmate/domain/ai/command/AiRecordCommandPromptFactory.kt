@@ -1,34 +1,49 @@
 package com.example.campusmate.domain.ai.command
 
 import com.example.campusmate.domain.llm.LlmGenerateRequest
+import com.example.campusmate.domain.llm.LlmInlineData
 import com.example.campusmate.domain.llm.LlmPromptContract
 import org.json.JSONArray
 import org.json.JSONObject
 
 object AiRecordCommandPromptFactory {
-    fun buildRequest(input: String, context: AiRecordCommandContext): LlmGenerateRequest {
-        require(input.isNotBlank() && input.length <= MAX_INPUT_CHARS)
+    fun buildRequest(
+        input: String,
+        context: AiRecordCommandContext,
+        inlineImage: LlmInlineData? = null
+    ): LlmGenerateRequest {
+        val effectiveInput = input.trim().ifBlank {
+            if (inlineImage != null) IMAGE_DEFAULT_INSTRUCTION else ""
+        }
+        require(effectiveInput.isNotBlank() && effectiveInput.length <= MAX_INPUT_CHARS)
         val contextJson = JSONObject()
             .put("generatedAt", context.generatedAt)
             .put("courses", JSONArray(context.courses.map(::courseJson)))
             .put("tasks", JSONArray(context.tasks.map(::taskJson)))
             .put("plans", JSONArray(context.plans.map(::planJson)))
+        val rules = if (inlineImage != null) RULES + IMAGE_RULE else RULES
+        val instruction = if (inlineImage != null) {
+            "结合附带图片和 USER_TEXT 提取最多 30 项变更。UPDATE/DELETE 必须引用 RECORD_CONTEXT 中存在的精确 ref。"
+        } else {
+            "从 USER_TEXT 中提取最多 30 项变更。UPDATE/DELETE 必须引用 RECORD_CONTEXT 中存在的精确 ref。"
+        }
         return LlmGenerateRequest(
             systemPrompt = LlmPromptContract.systemPrompt(
-                role = "你是 CampusMate 的自然语言记录整理助手。",
-                objective = "把用户文字解析成课程、任务、计划的新增、明确字段修改或删除候选；结果只供本地校验和用户批量预览。",
+                role = "你是 CampusMate 的自然语言与截图记录整理助手。",
+                objective = "把用户文字或截图通知解析成课程、任务、计划的新增、明确字段修改或删除候选；结果只供本地校验和用户批量预览。",
                 outputSchema = OUTPUT_SCHEMA,
-                rules = RULES
+                rules = rules
             ),
             userPrompt = LlmPromptContract.userPrompt(
-                instruction = "从 USER_TEXT 中提取最多 30 项变更。UPDATE/DELETE 必须引用 RECORD_CONTEXT 中存在的精确 ref。",
+                instruction = instruction,
                 inputLabel = "RECORD_COMMAND_INPUT",
-                content = "RECORD_CONTEXT:\n$contextJson\nUSER_TEXT:\n$input",
+                content = "RECORD_CONTEXT:\n$contextJson\nUSER_TEXT:\n$effectiveInput",
                 maxChars = MAX_PROMPT_CHARS
             ),
             responseJsonOnly = true,
             promptId = PROMPT_ID,
-            promptVersion = PROMPT_VERSION
+            promptVersion = PROMPT_VERSION,
+            inlineData = listOfNotNull(inlineImage)
         )
     }
 
@@ -77,6 +92,11 @@ object AiRecordCommandPromptFactory {
           "warnings": ["含糊或跳过原因"]
         }
     """.trimIndent()
+
+    private const val IMAGE_DEFAULT_INSTRUCTION =
+        "请识别附带截图中的课程调整、作业/考试通知或日程安排，与现有本地记录比对并提取新增、修改或删除候选。"
+    private const val IMAGE_RULE =
+        "当附带图片时，evidenceQuote 应填写截图中识别到的关键原文短语（不超过 120 字）或 image:selection:1；仍不得编造 targetRef，DELETE 仍需在 evidenceQuote 中有明确删除或取消意图。"
 
     const val PROMPT_ID = "campusmate.record.command"
     const val PROMPT_VERSION = 1

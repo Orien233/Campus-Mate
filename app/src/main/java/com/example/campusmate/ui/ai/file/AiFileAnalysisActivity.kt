@@ -10,6 +10,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.campusmate.R
 import com.example.campusmate.data.model.ImportLog
@@ -26,11 +27,14 @@ import com.example.campusmate.domain.ai.file.AiFileAnalysisEnvelope
 import com.example.campusmate.domain.ai.file.AiFileAnalysisError
 import com.example.campusmate.domain.ai.file.AiFileAnalysisResult
 import com.example.campusmate.domain.ai.file.AiFileContentReader
+import com.example.campusmate.domain.ai.file.AiFileInput
 import com.example.campusmate.domain.ai.file.AiFileInputError
 import com.example.campusmate.domain.ai.file.AiFileInputPolicy
+import com.example.campusmate.domain.ai.file.AiFileKind
 import com.example.campusmate.domain.ai.file.AiFileReadException
 import com.example.campusmate.domain.ai.file.AiSelectedFile
 import com.example.campusmate.domain.ai.file.LlmFileAnalysisService
+import com.example.campusmate.domain.llm.LlmInlineData
 import com.example.campusmate.ui.import_.ImportPreviewActivity
 import com.example.campusmate.ui.plan.LlmWeekPlanPreviewActivity
 import com.example.campusmate.ui.settings.SettingsFragment
@@ -38,7 +42,9 @@ import com.example.campusmate.ui.settings.SettingsSectionActivity
 import com.example.campusmate.ui.task.TaskImportPreviewActivity
 import com.example.campusmate.util.DateTimeUtils
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.tabs.TabLayout
 import com.google.android.material.textfield.TextInputEditText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -52,7 +58,12 @@ class AiFileAnalysisActivity : AppCompatActivity() {
     private lateinit var commandContextProvider: AiRecordCommandContextProvider
     private lateinit var commandService: AiRecordCommandService
 
+    private lateinit var organizeTabs: TabLayout
+    private lateinit var recordCommandSectionCard: View
+    private lateinit var fileAnalysisSectionCard: View
     private lateinit var commandInput: TextInputEditText
+    private lateinit var attachCommandImageButton: MaterialButton
+    private lateinit var attachedCommandImageChip: Chip
     private lateinit var sendCommandButton: MaterialButton
     private lateinit var supportText: TextView
     private lateinit var selectedNameText: TextView
@@ -78,6 +89,9 @@ class AiFileAnalysisActivity : AppCompatActivity() {
 
     private var selectedUri: Uri? = null
     private var selectedFile: AiSelectedFile? = null
+    private var commandImageUri: Uri? = null
+    private var commandImageFile: AiSelectedFile? = null
+    private var currentTab: Int = TAB_COMMAND
     private var currentEnvelope: AiFileAnalysisEnvelope? = null
     private var coursesProcessed = false
     private var tasksProcessed = false
@@ -89,6 +103,9 @@ class AiFileAnalysisActivity : AppCompatActivity() {
 
     private val filePicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let(::inspectSelection)
+    }
+    private val commandImagePicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let(::attachCommandImage)
     }
     private val coursePreviewLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -116,7 +133,10 @@ class AiFileAnalysisActivity : AppCompatActivity() {
         }
     private val commandPreviewLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode == RESULT_OK) commandInput.text?.clear()
+            if (result.resultCode == RESULT_OK) {
+                commandInput.text?.clear()
+                clearAttachedCommandImage()
+            }
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -126,6 +146,13 @@ class AiFileAnalysisActivity : AppCompatActivity() {
         initViews()
         bindCapabilitySummary()
         bindEmptySelection()
+        handleIncomingIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIncomingIntent(intent)
     }
 
     override fun onResume() {
@@ -148,7 +175,12 @@ class AiFileAnalysisActivity : AppCompatActivity() {
     private fun initViews() {
         findViewById<com.google.android.material.appbar.MaterialToolbar>(R.id.fileAnalysisToolbar)
             .setNavigationOnClickListener { finish() }
+        organizeTabs = findViewById(R.id.aiOrganizeTabs)
+        recordCommandSectionCard = findViewById(R.id.recordCommandSectionCard)
+        fileAnalysisSectionCard = findViewById(R.id.fileAnalysisSectionCard)
         commandInput = findViewById(R.id.recordCommandInput)
+        attachCommandImageButton = findViewById(R.id.attachCommandImageButton)
+        attachedCommandImageChip = findViewById(R.id.attachedCommandImageChip)
         sendCommandButton = findViewById(R.id.sendRecordCommandButton)
         supportText = findViewById(R.id.fileAnalysisSupportText)
         selectedNameText = findViewById(R.id.fileAnalysisSelectedNameText)
@@ -172,7 +204,18 @@ class AiFileAnalysisActivity : AppCompatActivity() {
         insightsText = findViewById(R.id.fileAnalysisInsightsText)
         warningsText = findViewById(R.id.fileAnalysisWarningsText)
 
+        organizeTabs.addTab(organizeTabs.newTab().setText(R.string.ai_tab_command))
+        organizeTabs.addTab(organizeTabs.newTab().setText(R.string.ai_tab_file_analysis))
+        organizeTabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) = switchTab(tab.position)
+            override fun onTabUnselected(tab: TabLayout.Tab) = Unit
+            override fun onTabReselected(tab: TabLayout.Tab) = Unit
+        })
+        switchTab(TAB_COMMAND)
+
         selectButton.setOnClickListener { chooseFile() }
+        attachCommandImageButton.setOnClickListener { commandImagePicker.launch(arrayOf("image/*")) }
+        attachedCommandImageChip.setOnCloseIconClickListener { clearAttachedCommandImage() }
         sendCommandButton.setOnClickListener { runTextCommand() }
         analyzeButton.setOnClickListener { confirmAnalysis() }
         settingsButton.setOnClickListener { openAiSettings() }
@@ -189,15 +232,122 @@ class AiFileAnalysisActivity : AppCompatActivity() {
         }
     }
 
+    private fun switchTab(position: Int) {
+        currentTab = position
+        val isCommand = position == TAB_COMMAND
+        recordCommandSectionCard.visibility = if (isCommand) View.VISIBLE else View.GONE
+        fileAnalysisSectionCard.visibility = if (isCommand) View.GONE else View.VISIBLE
+        analyzeButton.visibility = if (isCommand) View.GONE else View.VISIBLE
+        resultContainer.visibility = if (!isCommand && currentEnvelope != null) View.VISIBLE else View.GONE
+    }
+
+    private fun handleIncomingIntent(incoming: Intent?) {
+        if (incoming == null) return
+        when (incoming.action) {
+            Intent.ACTION_PROCESS_TEXT -> {
+                val selectedText = incoming.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)
+                    ?.toString()
+                    ?.trim()
+                    ?.take(4000)
+                    .orEmpty()
+                if (selectedText.isNotEmpty()) {
+                    organizeTabs.getTabAt(TAB_COMMAND)?.select()
+                    switchTab(TAB_COMMAND)
+                    commandInput.setText(selectedText)
+                    commandInput.setSelection(selectedText.length)
+                    statusText.setText(R.string.ai_share_prefilled_text_hint)
+                    errorText.visibility = View.GONE
+                }
+            }
+            Intent.ACTION_SEND -> {
+                val mime = incoming.type.orEmpty()
+                if (mime.startsWith("text/")) {
+                    val sharedText = incoming.getStringExtra(Intent.EXTRA_TEXT)
+                        ?.trim()
+                        ?.take(4000)
+                        .orEmpty()
+                    if (sharedText.isNotEmpty()) {
+                        organizeTabs.getTabAt(TAB_COMMAND)?.select()
+                        switchTab(TAB_COMMAND)
+                        commandInput.setText(sharedText)
+                        commandInput.setSelection(sharedText.length)
+                        statusText.setText(R.string.ai_share_prefilled_text_hint)
+                        errorText.visibility = View.GONE
+                    }
+                } else if (mime.startsWith("image/")) {
+                    val imageUri = IntentCompat.getParcelableExtra(
+                        incoming,
+                        Intent.EXTRA_STREAM,
+                        Uri::class.java
+                    )
+                    if (imageUri != null) {
+                        organizeTabs.getTabAt(TAB_COMMAND)?.select()
+                        switchTab(TAB_COMMAND)
+                        attachCommandImage(imageUri)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun attachCommandImage(uri: Uri) {
+        showBusy(R.string.ai_file_checking)
+        lifecycleScope.launch {
+            val inspected = runCatching {
+                withContext(Dispatchers.IO) { contentReader.inspect(uri) }
+            }
+            val file = inspected.getOrElse { error ->
+                showIdle()
+                showError(messageForThrowable(error))
+                return@launch
+            }
+            val kind = AiFileInputPolicy.resolveKind(file.mimeType, file.displayName)
+            if (kind != AiFileKind.IMAGE) {
+                showIdle()
+                showError(getString(R.string.ai_record_screenshot_only_image))
+                return@launch
+            }
+            val policyError = AiFileInputPolicy.validate(
+                kind,
+                file.sizeBytes,
+                settingsRepository.getConfig().multimodalCapability
+            )
+            if (policyError != null) {
+                showIdle()
+                showError(messageForInputError(policyError))
+                return@launch
+            }
+            commandImageUri = uri
+            commandImageFile = file
+            attachedCommandImageChip.text = file.displayName.ifBlank {
+                getString(R.string.ai_record_screenshot_fallback_name)
+            }
+            attachedCommandImageChip.visibility = View.VISIBLE
+            showIdle()
+            statusText.setText(R.string.ai_share_prefilled_image_hint)
+            errorText.visibility = View.GONE
+        }
+    }
+
+    private fun clearAttachedCommandImage() {
+        commandImageUri = null
+        commandImageFile = null
+        attachedCommandImageChip.visibility = View.GONE
+        attachedCommandImageChip.text = ""
+    }
+
     private fun runTextCommand() {
         if (commandRequestInFlight) return
         val input = commandInput.text?.toString()?.trim().orEmpty()
-        if (input.isBlank()) {
+        val imageUri = commandImageUri
+        val imageFile = commandImageFile
+        if (input.isBlank() && imageUri == null) {
             showError(getString(R.string.ai_record_input_required))
             return
         }
         commandRequestInFlight = true
         commandInput.isEnabled = false
+        attachCommandImageButton.isEnabled = false
         sendCommandButton.isEnabled = false
         selectButton.isEnabled = false
         analyzeButton.isEnabled = false
@@ -205,15 +355,34 @@ class AiFileAnalysisActivity : AppCompatActivity() {
         (getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager)
             ?.hideSoftInputFromWindow(commandInput.windowToken, 0)
         lifecycleScope.launch {
-            val result = withContext(Dispatchers.IO) {
-                commandService.generate(input) { commandContextProvider.build(input) }
+            val outcome = runCatching {
+                withContext(Dispatchers.IO) {
+                    val inlineImage: LlmInlineData? = if (imageUri != null && imageFile != null) {
+                        val readInput = contentReader.read(
+                            imageUri,
+                            imageFile,
+                            settingsRepository.getConfig().multimodalCapability
+                        )
+                        (readInput as? AiFileInput.Inline)?.data
+                    } else {
+                        null
+                    }
+                    commandService.generate(input, inlineImage) {
+                        commandContextProvider.build(input.ifBlank { "截图日程整理" })
+                    }
+                }
             }
             commandRequestInFlight = false
             commandInput.isEnabled = true
+            attachCommandImageButton.isEnabled = true
             sendCommandButton.isEnabled = true
             selectButton.isEnabled = true
             revalidateSelection()
             showIdle()
+            val result = outcome.getOrElse { error ->
+                showError(messageForThrowable(error))
+                return@launch
+            }
             when (result) {
                 is AiRecordCommandResult.Success -> {
                     errorText.visibility = View.GONE
@@ -621,6 +790,8 @@ class AiFileAnalysisActivity : AppCompatActivity() {
     }
 
     companion object {
+        private const val TAB_COMMAND = 0
+        private const val TAB_FILE_ANALYSIS = 1
         private const val FILE_CONTEXT_HORIZON_DAYS = 7
         private const val MAX_PREVIEW_LINES = 3
     }

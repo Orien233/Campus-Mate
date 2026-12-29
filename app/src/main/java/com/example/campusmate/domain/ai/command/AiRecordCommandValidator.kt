@@ -18,18 +18,20 @@ class AiRecordCommandValidator {
     fun parseAndValidate(
         rawText: String,
         originalInput: String,
-        context: AiRecordCommandContext
+        context: AiRecordCommandContext,
+        hasInlineImage: Boolean = false
     ): ValidationResult {
         val payload = LlmJsonPayloadExtractor.extractObject(rawText)
             ?: return ValidationResult(emptyList(), listOf("未找到有效 JSON 对象"))
-        return runCatching { validateRoot(JSONObject(payload), originalInput, context) }
+        return runCatching { validateRoot(JSONObject(payload), originalInput, context, hasInlineImage) }
             .getOrElse { ValidationResult(emptyList(), listOf("记录指令 JSON 解析失败")) }
     }
 
     private fun validateRoot(
         root: JSONObject,
         originalInput: String,
-        context: AiRecordCommandContext
+        context: AiRecordCommandContext,
+        hasInlineImage: Boolean
     ): ValidationResult {
         if (root.optInt("schemaVersion", -1) != SCHEMA_VERSION) {
             return ValidationResult(emptyList(), listOf("记录指令 schemaVersion 不受支持"))
@@ -45,7 +47,7 @@ class AiRecordCommandValidator {
                 warnings += "第 ${index + 1} 项不是对象，已忽略"
                 continue
             }
-            val attempt = runCatching { validateItem(item, index, originalInput, context) }
+            val attempt = runCatching { validateItem(item, index, originalInput, context, hasInlineImage) }
             val change = attempt.getOrNull()
             if (change == null) {
                 warnings += "第 ${index + 1} 项${attempt.exceptionOrNull()?.message?.let { "：$it" }.orEmpty()}，已忽略"
@@ -66,7 +68,8 @@ class AiRecordCommandValidator {
         item: JSONObject,
         index: Int,
         originalInput: String,
-        context: AiRecordCommandContext
+        context: AiRecordCommandContext,
+        hasInlineImage: Boolean
     ): AiRecordChange {
         val type = when (item.optString("recordType").lowercase()) {
             "course" -> AiRecordType.COURSE
@@ -81,7 +84,10 @@ class AiRecordCommandValidator {
             else -> invalid("操作类型无效")
         }
         val evidence = item.optString("evidenceQuote").trim().take(MAX_EVIDENCE_CHARS)
-        if (evidence.isBlank() || !originalInput.contains(evidence, ignoreCase = true)) {
+        if (evidence.isBlank()) {
+            invalid("缺少证据片段")
+        }
+        if (!hasInlineImage && !originalInput.contains(evidence, ignoreCase = true)) {
             invalid("证据片段不在输入原文中")
         }
         val targetRef = item.optString("targetRef").trim().takeIf(String::isNotBlank)
