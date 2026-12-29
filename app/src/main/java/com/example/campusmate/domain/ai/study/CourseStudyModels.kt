@@ -36,6 +36,29 @@ data class CourseFlashcardDraft(
     val back: String
 )
 
+data class CourseMaterialSummary(
+    val overview: String,
+    val keyConcepts: List<String> = emptyList(),
+    val examFocus: List<String> = emptyList()
+) {
+    fun formatForDisplay(): String = buildString {
+        append(overview)
+        if (keyConcepts.isNotEmpty()) {
+            append("\n\n核心概念：")
+            keyConcepts.forEach { append("\n• ").append(it) }
+        }
+        if (examFocus.isNotEmpty()) {
+            append("\n\n高频考点 / 易错点：")
+            examFocus.forEach { append("\n• ").append(it) }
+        }
+    }.trim()
+}
+
+data class CourseSessionTakeaway(
+    val category: Int,
+    val content: String
+)
+
 data class CourseStudyChatTurn(
     val id: Long,
     val isUser: Boolean,

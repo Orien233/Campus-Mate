@@ -62,4 +62,18 @@ object FlashcardReviewScheduler {
             nextReviewAt = nowMillis + nextIntervalDays * DAY_MILLIS
         )
     }
+
+    /** Computes a concise human-readable preview of the next review interval for a given rating. */
+    fun previewIntervalLabel(
+        card: StudyFlashcard,
+        rating: FlashcardRating,
+        nowMillis: Long = 0L
+    ): String {
+        val simulated = review(card, rating, nowMillis)
+        return if (rating == FlashcardRating.AGAIN || simulated.intervalDays <= 0) {
+            "10分钟"
+        } else {
+            "${simulated.intervalDays}天"
+        }
+    }
 }

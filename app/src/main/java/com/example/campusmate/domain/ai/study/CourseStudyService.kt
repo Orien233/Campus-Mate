@@ -70,6 +70,43 @@ class CourseStudyService(
         }
     }
 
+    fun generateMaterialSummary(
+        context: CourseStudyContext
+    ): CourseStudyResult<CourseMaterialSummary> {
+        val (config, apiKey) = requireReady() ?: return CourseStudyResult.Failure("请先在 AI 设置中启用 DeepSeek 并配置 API Key")
+        val request = CourseStudyPromptFactory.buildMaterialSummaryRequest(context)
+        return when (val res = clientFactory(config).generate(request, config, apiKey)) {
+            is LlmGenerateResult.Failure -> CourseStudyResult.Failure(res.message)
+            is LlmGenerateResult.Success -> {
+                val summary = CourseStudyValidator.parseMaterialSummary(res.text)
+                    ?: return CourseStudyResult.Failure("课件摘要解析失败，请重试")
+                CourseStudyResult.Success(summary, res.model)
+            }
+        }
+    }
+
+    fun distillSessionTakeaways(
+        courseName: String,
+        turns: List<CourseStudyChatTurn>
+    ): CourseStudyResult<List<CourseSessionTakeaway>> {
+        val (config, apiKey) = requireReady() ?: return CourseStudyResult.Failure("请先在 AI 设置中启用 DeepSeek 并配置 API Key")
+        if (turns.size < 2) {
+            return CourseStudyResult.Failure("请先与课程导师进行至少一轮对话再沉淀总结")
+        }
+        val request = CourseStudyPromptFactory.buildSessionDistillRequest(courseName, turns)
+        return when (val res = clientFactory(config).generate(request, config, apiKey)) {
+            is LlmGenerateResult.Failure -> CourseStudyResult.Failure(res.message)
+            is LlmGenerateResult.Success -> {
+                val takeaways = CourseStudyValidator.parseSessionTakeaways(res.text)
+                if (takeaways.isEmpty()) {
+                    CourseStudyResult.Failure("未提炼出可保存的学习总结，请继续互动后重试")
+                } else {
+                    CourseStudyResult.Success(takeaways, res.model)
+                }
+            }
+        }
+    }
+
     private fun requireReady(): Pair<LlmProviderConfig, String>? {
         val config = settingsSource.getConfig()
         val key = settingsSource.getApiKey()

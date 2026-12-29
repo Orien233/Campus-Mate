@@ -8,6 +8,8 @@ object CourseStudyPromptFactory {
     const val TUTOR_PROMPT_ID = "campusmate.study.tutor"
     const val QUIZ_PROMPT_ID = "campusmate.study.quiz"
     const val FLASHCARD_PROMPT_ID = "campusmate.study.flashcards"
+    const val SUMMARY_PROMPT_ID = "campusmate.study.summary"
+    const val DISTILL_PROMPT_ID = "campusmate.study.distill"
 
     fun buildTutorRequest(
         context: CourseStudyContext,
@@ -112,6 +114,64 @@ object CourseStudyPromptFactory {
         )
     }
 
+    fun buildMaterialSummaryRequest(context: CourseStudyContext): LlmGenerateRequest {
+        val contextBlock = renderContextBlock(context)
+        return LlmGenerateRequest(
+            systemPrompt = LlmPromptContract.systemPrompt(
+                role = "你是 CampusMate 的课程资料速览整理助手。",
+                objective = "将学生选中的课程课件提炼为结构清晰、便于考前速览的本地摘要。",
+                outputSchema = SUMMARY_SCHEMA,
+                rules = listOf(
+                    "overview 用 2-4 句话概括课件主题脉络（不超过 220 字）。",
+                    "keyConcepts 列出 3-5 个核心概念或公式要点（每条不超过 60 字）。",
+                    "examFocus 列出 2-4 个高频考点、易混淆点或复习建议（每条不超过 60 字）。",
+                    "紧扣已附带课件内容，避免空泛套话。"
+                )
+            ),
+            userPrompt = LlmPromptContract.userPrompt(
+                instruction = "请为已选中的课程资料生成结构化摘要，严格输出单个 JSON 对象。",
+                inputLabel = "COURSE_MATERIAL_SUMMARY",
+                content = contextBlock,
+                maxChars = 6_000
+            ),
+            responseJsonOnly = true,
+            promptId = SUMMARY_PROMPT_ID,
+            promptVersion = 1,
+            fileIds = context.selectedFileIds.take(LlmGenerateRequest.MAX_FILE_IDS)
+        )
+    }
+
+    fun buildSessionDistillRequest(
+        courseName: String,
+        turns: List<CourseStudyChatTurn>
+    ): LlmGenerateRequest {
+        val transcript = turns.takeLast(12).joinToString("\n\n") { turn ->
+            val speaker = if (turn.isUser) "学生" else "导师"
+            "$speaker：${turn.text.take(400)}"
+        }
+        return LlmGenerateRequest(
+            systemPrompt = LlmPromptContract.systemPrompt(
+                role = "你是 CampusMate 的学习复盘提炼助手。",
+                objective = "从刚才的课程辅导对话中提炼 1-3 条值得沉淀为长期学习记忆的知识点总结或薄弱环节，供用户勾选确认后保存。",
+                outputSchema = DISTILL_SCHEMA,
+                rules = listOf(
+                    "输出 1-3 条简明、可复用、带课程名的记忆条目，每条 15-120 字。",
+                    "category 取值：goal（学习目标/薄弱待攻克）、habit（学习方法/复盘习惯）、other（概念易错提醒）。",
+                    "只提炼对话中真实涉及的知识盲点、易错结论或后续复习重点，不要编造未讨论的内容。"
+                )
+            ),
+            userPrompt = LlmPromptContract.userPrompt(
+                instruction = "请从以下《$courseName》辅导记录中提炼可沉淀的长期学习记忆，严格输出单个 JSON 对象。",
+                inputLabel = "COURSE_SESSION_DISTILL",
+                content = transcript,
+                maxChars = 8_000
+            ),
+            responseJsonOnly = true,
+            promptId = DISTILL_PROMPT_ID,
+            promptVersion = 1
+        )
+    }
+
     private fun renderContextBlock(context: CourseStudyContext): String {
         return buildString {
             appendLine("课程名称：${context.courseName}")
@@ -156,6 +216,23 @@ object CourseStudyPromptFactory {
           "flashcards": [{
             "front": "正面问题或概念名",
             "back": "背面精炼答案或要点"
+          }]
+        }
+    """.trimIndent()
+
+    private val SUMMARY_SCHEMA = """
+        {
+          "overview": "课件整体脉络概述",
+          "keyConcepts": ["核心概念1", "核心概念2"],
+          "examFocus": ["高频考点或易错提醒1", "高频考点或易错提醒2"]
+        }
+    """.trimIndent()
+
+    private val DISTILL_SCHEMA = """
+        {
+          "takeaways": [{
+            "category": "goal | habit | other",
+            "content": "带课程名的精炼学习总结或薄弱点记录"
           }]
         }
     """.trimIndent()

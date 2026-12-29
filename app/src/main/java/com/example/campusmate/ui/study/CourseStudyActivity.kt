@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
+import android.view.LayoutInflater
 import android.view.View
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -31,8 +32,10 @@ import com.example.campusmate.data.repository.StudyRecordRepository
 import com.example.campusmate.data.repository.TaskRepository
 import com.example.campusmate.domain.ai.context.AiContextPurpose
 import com.example.campusmate.domain.ai.memory.AiMemoryRetriever
+import com.example.campusmate.domain.ai.proactive.ProactiveGuidanceEngine
 import com.example.campusmate.domain.ai.study.CourseFlashcardDraft
 import com.example.campusmate.domain.ai.study.CourseQuizQuestion
+import com.example.campusmate.domain.ai.study.CourseSessionTakeaway
 import com.example.campusmate.domain.ai.study.CourseStudyChatTurn
 import com.example.campusmate.domain.ai.study.CourseStudyContext
 import com.example.campusmate.domain.ai.study.CourseStudyResult
@@ -60,7 +63,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 
-/** Interactive AI study companion bound to a single course and its DeepSeek-uploaded materials. */
+/**
+ * Interactive AI study companion bound to a single course (Tutor, Quiz, Materials & Summary,
+ * Flashcards) or in cross-course All-Due Flashcards Hub mode (COURSE_ID_ALL).
+ */
 class CourseStudyActivity : AppCompatActivity() {
     private lateinit var courseRepository: CourseRepository
     private lateinit var materialRepository: CourseMaterialRepository
@@ -75,16 +81,24 @@ class CourseStudyActivity : AppCompatActivity() {
 
     private lateinit var rootView: View
     private lateinit var toolbar: MaterialToolbar
+    private lateinit var materialsCard: View
     private lateinit var uploadProgress: ProgressBar
     private lateinit var uploadMaterialButton: MaterialButton
     private lateinit var materialsEmptyText: TextView
     private lateinit var materialChipScroll: View
     private lateinit var materialChipGroup: ChipGroup
+    private lateinit var summarySection: View
+    private lateinit var summaryProgress: ProgressBar
+    private lateinit var generateSummaryButton: MaterialButton
+    private lateinit var summaryToggleButton: MaterialButton
+    private lateinit var summaryBodyCard: View
+    private lateinit var summaryContentText: TextView
     private lateinit var modeTabs: TabLayout
 
     // Tutor views
     private lateinit var tutorContainer: View
     private lateinit var tutorModeGroup: ChipGroup
+    private lateinit var distillTutorButton: MaterialButton
     private lateinit var starterPromptsGroup: ChipGroup
     private lateinit var chatRecyclerView: RecyclerView
     private lateinit var chatAdapter: CourseStudyChatAdapter
@@ -98,6 +112,7 @@ class CourseStudyActivity : AppCompatActivity() {
     private lateinit var generateQuizButton: MaterialButton
     private lateinit var quizProgress: ProgressBar
     private lateinit var quizCard: View
+    private lateinit var quizProgressBar: ProgressBar
     private lateinit var quizMetaText: TextView
     private lateinit var quizQuestionText: TextView
     private lateinit var quizOptionButtons: List<MaterialButton>
@@ -111,23 +126,37 @@ class CourseStudyActivity : AppCompatActivity() {
     // Flashcard views
     private lateinit var flashcardContainer: View
     private lateinit var flashcardStatsText: TextView
+    private lateinit var flashcardSessionCountText: TextView
     private lateinit var generateFlashcardsButton: MaterialButton
+    private lateinit var addFlashcardButton: MaterialButton
+    private lateinit var manageFlashcardsButton: MaterialButton
     private lateinit var flashcardProgress: ProgressBar
     private lateinit var flashcardEmptyText: TextView
     private lateinit var flashcardReviewCard: MaterialCardView
+    private lateinit var flashcardCourseBadge: TextView
     private lateinit var flashcardSideLabel: TextView
+    private lateinit var flashcardCardMetaText: TextView
     private lateinit var flashcardContentText: TextView
     private lateinit var flashcardFlipHintText: TextView
     private lateinit var flashcardRatingRow: View
+    private lateinit var rateAgainButton: MaterialButton
+    private lateinit var rateHardButton: MaterialButton
+    private lateinit var rateGoodButton: MaterialButton
+    private lateinit var rateEasyButton: MaterialButton
 
     private var courseId: Long = 0L
+    private var isAllDueMode: Boolean = false
     private var currentCourse: Course? = null
+    private var courseNameById: Map<Long, String> = emptyMap()
     private var materials: List<CourseMaterial> = emptyList()
     private val selectedMaterialIds = linkedSetOf<Long>()
+    private var summaryExpanded = false
+    private var summaryBusy = false
 
     private val chatTurns = mutableListOf<CourseStudyChatTurn>()
     private var nextTurnId = 1L
     private var tutorBusy = false
+    private var distillBusy = false
 
     private var quizQuestions: List<CourseQuizQuestion> = emptyList()
     private var quizIndex = 0
@@ -151,7 +180,8 @@ class CourseStudyActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_course_study)
         courseId = intent.getLongExtra(EXTRA_COURSE_ID, 0L)
-        if (courseId <= 0L) {
+        isAllDueMode = courseId == COURSE_ID_ALL
+        if (!isAllDueMode && courseId <= 0L) {
             finish()
             return
         }
@@ -161,11 +191,15 @@ class CourseStudyActivity : AppCompatActivity() {
         setupTutor()
         setupQuiz()
         setupFlashcards()
-        loadInitialData()
 
-        val initialTab = intent.getIntExtra(EXTRA_INITIAL_TAB, TAB_TUTOR).coerceIn(TAB_TUTOR, TAB_FLASHCARDS)
-        modeTabs.getTabAt(initialTab)?.select()
-        showTab(initialTab)
+        if (isAllDueMode) {
+            configureAllDueHubUi()
+        } else {
+            val initialTab = intent.getIntExtra(EXTRA_INITIAL_TAB, TAB_TUTOR).coerceIn(TAB_TUTOR, TAB_FLASHCARDS)
+            modeTabs.getTabAt(initialTab)?.select()
+            showTab(initialTab)
+        }
+        loadInitialData()
     }
 
     override fun onStop() {
@@ -198,15 +232,23 @@ class CourseStudyActivity : AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         toolbar.setNavigationOnClickListener { finish() }
 
+        materialsCard = findViewById(R.id.studyMaterialsCard)
         uploadProgress = findViewById(R.id.studyUploadProgress)
         uploadMaterialButton = findViewById(R.id.uploadMaterialButton)
         materialsEmptyText = findViewById(R.id.studyMaterialsEmptyText)
         materialChipScroll = findViewById(R.id.studyMaterialChipScroll)
         materialChipGroup = findViewById(R.id.studyMaterialChipGroup)
+        summarySection = findViewById(R.id.studyMaterialSummarySection)
+        summaryProgress = findViewById(R.id.studySummaryProgress)
+        generateSummaryButton = findViewById(R.id.generateSummaryButton)
+        summaryToggleButton = findViewById(R.id.studySummaryToggleButton)
+        summaryBodyCard = findViewById(R.id.studySummaryBodyCard)
+        summaryContentText = findViewById(R.id.studySummaryContentText)
         modeTabs = findViewById(R.id.studyModeTabs)
 
         tutorContainer = findViewById(R.id.studyTutorContainer)
         tutorModeGroup = findViewById(R.id.studyTutorModeGroup)
+        distillTutorButton = findViewById(R.id.distillTutorButton)
         starterPromptsGroup = findViewById(R.id.studyStarterPromptsGroup)
         chatRecyclerView = findViewById(R.id.studyChatRecyclerView)
         chatInput = findViewById(R.id.studyChatInput)
@@ -218,6 +260,7 @@ class CourseStudyActivity : AppCompatActivity() {
         generateQuizButton = findViewById(R.id.generateQuizButton)
         quizProgress = findViewById(R.id.studyQuizProgress)
         quizCard = findViewById(R.id.studyQuizCard)
+        quizProgressBar = findViewById(R.id.studyQuizProgressBar)
         quizMetaText = findViewById(R.id.studyQuizMetaText)
         quizQuestionText = findViewById(R.id.studyQuizQuestionText)
         quizOptionButtons = listOf(
@@ -235,14 +278,23 @@ class CourseStudyActivity : AppCompatActivity() {
 
         flashcardContainer = findViewById(R.id.studyFlashcardContainer)
         flashcardStatsText = findViewById(R.id.flashcardStatsText)
+        flashcardSessionCountText = findViewById(R.id.flashcardSessionCountText)
         generateFlashcardsButton = findViewById(R.id.generateFlashcardsButton)
+        addFlashcardButton = findViewById(R.id.addFlashcardButton)
+        manageFlashcardsButton = findViewById(R.id.manageFlashcardsButton)
         flashcardProgress = findViewById(R.id.studyFlashcardProgress)
         flashcardEmptyText = findViewById(R.id.flashcardEmptyText)
         flashcardReviewCard = findViewById(R.id.flashcardReviewCard)
+        flashcardCourseBadge = findViewById(R.id.flashcardCourseBadge)
         flashcardSideLabel = findViewById(R.id.flashcardSideLabel)
+        flashcardCardMetaText = findViewById(R.id.flashcardCardMetaText)
         flashcardContentText = findViewById(R.id.flashcardContentText)
         flashcardFlipHintText = findViewById(R.id.flashcardFlipHintText)
         flashcardRatingRow = findViewById(R.id.flashcardRatingRow)
+        rateAgainButton = findViewById(R.id.rateAgainButton)
+        rateHardButton = findViewById(R.id.rateHardButton)
+        rateGoodButton = findViewById(R.id.rateGoodButton)
+        rateEasyButton = findViewById(R.id.rateEasyButton)
 
         uploadMaterialButton.setOnClickListener {
             val config = llmSettingsRepository.getConfig()
@@ -252,6 +304,20 @@ class CourseStudyActivity : AppCompatActivity() {
             }
             materialPicker.launch(arrayOf("*/*"))
         }
+        generateSummaryButton.setOnClickListener { generateMaterialSummary() }
+        summaryToggleButton.setOnClickListener {
+            summaryExpanded = !summaryExpanded
+            refreshSummaryPanel()
+        }
+    }
+
+    private fun configureAllDueHubUi() {
+        toolbar.title = getString(R.string.study_all_due_title)
+        materialsCard.visibility = View.GONE
+        modeTabs.visibility = View.GONE
+        generateFlashcardsButton.visibility = View.GONE
+        addFlashcardButton.visibility = View.GONE
+        showTab(TAB_FLASHCARDS)
     }
 
     private fun setupTabs() {
@@ -301,10 +367,12 @@ class CourseStudyActivity : AppCompatActivity() {
                 sendTutorQuestion(text)
             }
         }
+        distillTutorButton.setOnClickListener { distillTutorSession() }
         findViewById<MaterialButton>(R.id.clearTutorChatButton).setOnClickListener {
             chatTurns.clear()
             chatAdapter.submitList(emptyList())
             starterPromptsGroup.visibility = View.VISIBLE
+            distillTutorButton.isEnabled = false
         }
     }
 
@@ -329,19 +397,31 @@ class CourseStudyActivity : AppCompatActivity() {
 
     private fun setupFlashcards() {
         generateFlashcardsButton.setOnClickListener { generateFlashcardsFromAi() }
+        addFlashcardButton.setOnClickListener { showFlashcardEditorDialog(null) }
+        manageFlashcardsButton.setOnClickListener { showManageFlashcardsDialog() }
         flashcardReviewCard.setOnClickListener {
             if (dueFlashcards.isEmpty()) return@setOnClickListener
             showingFlashcardBack = !showingFlashcardBack
             bindCurrentFlashcard()
         }
-        findViewById<MaterialButton>(R.id.rateAgainButton).setOnClickListener { rateCurrentFlashcard(FlashcardRating.AGAIN) }
-        findViewById<MaterialButton>(R.id.rateHardButton).setOnClickListener { rateCurrentFlashcard(FlashcardRating.HARD) }
-        findViewById<MaterialButton>(R.id.rateGoodButton).setOnClickListener { rateCurrentFlashcard(FlashcardRating.GOOD) }
-        findViewById<MaterialButton>(R.id.rateEasyButton).setOnClickListener { rateCurrentFlashcard(FlashcardRating.EASY) }
+        rateAgainButton.setOnClickListener { rateCurrentFlashcard(FlashcardRating.AGAIN) }
+        rateHardButton.setOnClickListener { rateCurrentFlashcard(FlashcardRating.HARD) }
+        rateGoodButton.setOnClickListener { rateCurrentFlashcard(FlashcardRating.GOOD) }
+        rateEasyButton.setOnClickListener { rateCurrentFlashcard(FlashcardRating.EASY) }
     }
 
     private fun loadInitialData() {
         lifecycleScope.launch {
+            if (isAllDueMode) {
+                val (courses, cards) = withContext(Dispatchers.IO) {
+                    val allCourses = courseRepository.getAllCourses()
+                    val allCards = flashcardRepository.getAllFlashcards()
+                    allCourses to allCards
+                }
+                courseNameById = courses.associate { it.id to it.name }
+                updateFlashcardData(cards)
+                return@launch
+            }
             val data = withContext(Dispatchers.IO) {
                 val course = courseRepository.getCourseById(courseId)
                 val loadedMaterials = materialRepository.getMaterialsByCourse(courseId)
@@ -354,6 +434,7 @@ class CourseStudyActivity : AppCompatActivity() {
                 return@launch
             }
             currentCourse = course
+            courseNameById = mapOf(course.id to course.name)
             toolbar.title = getString(R.string.study_space_title, course.name)
             materials = data.second
             if (selectedMaterialIds.isEmpty()) {
@@ -369,10 +450,12 @@ class CourseStudyActivity : AppCompatActivity() {
         if (materials.isEmpty()) {
             materialsEmptyText.visibility = View.VISIBLE
             materialChipScroll.visibility = View.GONE
+            summarySection.visibility = View.GONE
             return
         }
         materialsEmptyText.visibility = View.GONE
         materialChipScroll.visibility = View.VISIBLE
+        summarySection.visibility = View.VISIBLE
         materials.forEach { material ->
             val chip = Chip(this).apply {
                 text = material.title
@@ -386,14 +469,78 @@ class CourseStudyActivity : AppCompatActivity() {
                             showMessage(getString(R.string.study_material_limit_reached))
                         } else {
                             selectedMaterialIds.add(material.id)
+                            refreshSummaryPanel()
                         }
                     } else {
                         selectedMaterialIds.remove(material.id)
+                        refreshSummaryPanel()
                     }
                 }
                 setOnCloseIconClickListener { confirmDeleteMaterial(material) }
             }
             materialChipGroup.addView(chip)
+        }
+        refreshSummaryPanel()
+    }
+
+    private fun refreshSummaryPanel() {
+        val activeMaterials = materials.filter { it.id in selectedMaterialIds }
+        val cachedSummaries = activeMaterials.mapNotNull { mat ->
+            mat.summary?.takeIf { it.isNotBlank() }?.let { mat.title to it }
+        }
+        if (cachedSummaries.isEmpty()) {
+            summaryToggleButton.visibility = View.GONE
+            summaryBodyCard.visibility = View.GONE
+            generateSummaryButton.setText(R.string.study_summary_generate)
+            return
+        }
+        generateSummaryButton.setText(R.string.study_summary_refresh)
+        summaryToggleButton.visibility = View.VISIBLE
+        summaryToggleButton.setText(
+            if (summaryExpanded) R.string.study_summary_collapse else R.string.study_summary_expand
+        )
+        summaryBodyCard.visibility = if (summaryExpanded) View.VISIBLE else View.GONE
+        summaryContentText.text = if (cachedSummaries.size == 1) {
+            cachedSummaries.first().second
+        } else {
+            cachedSummaries.joinToString("\n\n") { (title, body) -> "【$title】\n$body" }
+        }
+    }
+
+    private fun generateMaterialSummary() {
+        if (summaryBusy) return
+        val course = currentCourse ?: return
+        val activeMaterials = materials.filter { it.id in selectedMaterialIds }
+        if (activeMaterials.isEmpty()) {
+            showMessage(getString(R.string.study_summary_need_material))
+            return
+        }
+        summaryBusy = true
+        generateSummaryButton.isEnabled = false
+        summaryProgress.visibility = View.VISIBLE
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                val context = buildStudyContext(course, "")
+                val res = studyService.generateMaterialSummary(context)
+                if (res is CourseStudyResult.Success) {
+                    val formatted = res.data.formatForDisplay()
+                    activeMaterials.forEach { mat ->
+                        materialRepository.updateSummary(mat.id, formatted)
+                    }
+                }
+                res
+            }
+            summaryBusy = false
+            generateSummaryButton.isEnabled = true
+            summaryProgress.visibility = View.GONE
+            when (result) {
+                is CourseStudyResult.Success -> {
+                    summaryExpanded = true
+                    refreshMaterials()
+                    showMessage(getString(R.string.study_summary_saved))
+                }
+                is CourseStudyResult.Failure -> showMessage(result.message)
+            }
         }
     }
 
@@ -551,10 +698,61 @@ class CourseStudyActivity : AppCompatActivity() {
                     )
                     chatAdapter.submitList(chatTurns.toList())
                     chatRecyclerView.scrollToPosition(chatTurns.lastIndex)
+                    distillTutorButton.isEnabled = chatTurns.size >= 2
                 }
                 is CourseStudyResult.Failure -> showMessage(result.message)
             }
         }
+    }
+
+    private fun distillTutorSession() {
+        if (distillBusy || tutorBusy) return
+        val course = currentCourse ?: return
+        if (chatTurns.size < 2) return
+        distillBusy = true
+        distillTutorButton.isEnabled = false
+        tutorProgress.visibility = View.VISIBLE
+        val snapshot = chatTurns.toList()
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                studyService.distillSessionTakeaways(course.name, snapshot)
+            }
+            distillBusy = false
+            distillTutorButton.isEnabled = chatTurns.size >= 2
+            tutorProgress.visibility = View.GONE
+            when (result) {
+                is CourseStudyResult.Success -> showDistillConfirmDialog(result.data)
+                is CourseStudyResult.Failure -> showMessage(result.message)
+            }
+        }
+    }
+
+    private fun showDistillConfirmDialog(takeaways: List<CourseSessionTakeaway>) {
+        val labels = takeaways.map { it.content }.toTypedArray()
+        val checked = BooleanArray(takeaways.size) { true }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.study_tutor_distill_title)
+            .setMultiChoiceItems(labels, checked) { _, which, isChecked ->
+                checked[which] = isChecked
+            }
+            .setNegativeButton(R.string.action_cancel, null)
+            .setPositiveButton(R.string.study_tutor_distill_save) { _, _ ->
+                val selected = takeaways.filterIndexed { idx, _ -> checked[idx] }
+                if (selected.isEmpty()) return@setPositiveButton
+                lifecycleScope.launch {
+                    val savedCount = withContext(Dispatchers.IO) {
+                        selected.count { item ->
+                            runCatching {
+                                memoryRepository.addUserMemory(
+                                    AiMemoryDraft(category = item.category, content = item.content)
+                                ) > 0L
+                            }.getOrDefault(false)
+                        }
+                    }
+                    showMessage(getString(R.string.study_tutor_distill_saved, savedCount))
+                }
+            }
+            .show()
     }
 
     private fun generateQuiz() {
@@ -589,6 +787,8 @@ class CourseStudyActivity : AppCompatActivity() {
     private fun bindCurrentQuizQuestion() {
         val q = quizQuestions.getOrNull(quizIndex) ?: return
         quizAnsweredCurrent = false
+        quizProgressBar.max = quizQuestions.size.coerceAtLeast(1)
+        quizProgressBar.progress = quizIndex + 1
         quizMetaText.text = getString(
             R.string.study_quiz_meta_format,
             quizIndex + 1,
@@ -674,7 +874,7 @@ class CourseStudyActivity : AppCompatActivity() {
     }
 
     private fun generateFlashcardsFromAi() {
-        if (flashcardBusy) return
+        if (flashcardBusy || isAllDueMode) return
         val course = currentCourse ?: return
         flashcardBusy = true
         generateFlashcardsButton.isEnabled = false
@@ -724,14 +924,113 @@ class CourseStudyActivity : AppCompatActivity() {
                             }
                         )
                     }
-                    val refreshed = withContext(Dispatchers.IO) {
-                        flashcardRepository.getFlashcardsByCourse(courseId)
-                    }
-                    updateFlashcardData(refreshed)
+                    reloadFlashcards()
                     showMessage(getString(R.string.study_flashcard_saved_count, inserted))
                 }
             }
             .show()
+    }
+
+    private fun showFlashcardEditorDialog(existing: StudyFlashcard?) {
+        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_flashcard_editor, null)
+        val frontInput = dialogView.findViewById<TextInputEditText>(R.id.flashcardFrontInput)
+        val backInput = dialogView.findViewById<TextInputEditText>(R.id.flashcardBackInput)
+        existing?.let {
+            frontInput.setText(it.front)
+            backInput.setText(it.back)
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(
+                if (existing == null) R.string.study_flashcard_editor_create_title
+                else R.string.study_flashcard_editor_edit_title
+            )
+            .setView(dialogView)
+            .setNegativeButton(R.string.action_cancel, null)
+            .setPositiveButton(R.string.action_save) { _, _ ->
+                val front = frontInput.text?.toString()?.trim().orEmpty()
+                val back = backInput.text?.toString()?.trim().orEmpty()
+                if (front.isBlank() || back.isBlank()) {
+                    showMessage(getString(R.string.study_flashcard_editor_required))
+                    return@setPositiveButton
+                }
+                lifecycleScope.launch {
+                    withContext(Dispatchers.IO) {
+                        if (existing == null) {
+                            val now = DateTimeUtils.nowMillis()
+                            flashcardRepository.addFlashcard(
+                                StudyFlashcard(
+                                    courseId = courseId,
+                                    materialId = selectedMaterialIds.firstOrNull(),
+                                    front = front,
+                                    back = back,
+                                    nextReviewAt = now,
+                                    createdAt = now
+                                )
+                            )
+                        } else {
+                            flashcardRepository.updateFlashcardContent(existing.id, front, back)
+                        }
+                    }
+                    reloadFlashcards()
+                    showMessage(getString(R.string.study_flashcard_editor_saved))
+                }
+            }
+            .show()
+    }
+
+    private fun showManageFlashcardsDialog() {
+        if (allFlashcards.isEmpty()) {
+            showMessage(getString(R.string.study_flashcard_manage_empty))
+            return
+        }
+        val snapshot = allFlashcards.toList()
+        val labels = snapshot.map { card ->
+            val prefix = if (isAllDueMode) {
+                courseNameById[card.courseId]?.let { "[$it] " }.orEmpty()
+            } else {
+                ""
+            }
+            "$prefix${card.front}"
+        }.toTypedArray()
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.study_flashcard_manage_title, snapshot.size))
+            .setItems(labels) { _, which ->
+                showSingleFlashcardActionDialog(snapshot[which])
+            }
+            .setNegativeButton(R.string.action_close, null)
+            .show()
+    }
+
+    private fun showSingleFlashcardActionDialog(card: StudyFlashcard) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.study_flashcard_manage_action_title)
+            .setMessage("${card.front}\n\n${card.back}")
+            .setNegativeButton(R.string.action_cancel, null)
+            .setNeutralButton(R.string.action_delete) { _, _ ->
+                lifecycleScope.launch {
+                    withContext(Dispatchers.IO) { flashcardRepository.deleteFlashcard(card.id) }
+                    reloadFlashcards()
+                    showMessage(getString(R.string.study_flashcard_deleted))
+                }
+            }
+            .setPositiveButton(R.string.action_edit) { _, _ ->
+                showFlashcardEditorDialog(card)
+            }
+            .show()
+    }
+
+    private fun reloadFlashcards() {
+        lifecycleScope.launch {
+            val cards = withContext(Dispatchers.IO) {
+                if (isAllDueMode) {
+                    flashcardRepository.getAllFlashcards()
+                } else {
+                    flashcardRepository.getFlashcardsByCourse(courseId)
+                }
+            }
+            updateFlashcardData(cards)
+        }
     }
 
     private fun updateFlashcardData(cards: List<StudyFlashcard>) {
@@ -744,6 +1043,15 @@ class CourseStudyActivity : AppCompatActivity() {
             allFlashcards.size,
             dueFlashcards.size
         )
+        if (flashcardReviewedCount > 0) {
+            flashcardSessionCountText.visibility = View.VISIBLE
+            flashcardSessionCountText.text = getString(
+                R.string.study_flashcard_session_reviewed,
+                flashcardReviewedCount
+            )
+        } else {
+            flashcardSessionCountText.visibility = View.GONE
+        }
         if (dueFlashcards.isEmpty()) {
             flashcardReviewCard.visibility = View.GONE
             flashcardRatingRow.visibility = View.GONE
@@ -762,12 +1070,51 @@ class CourseStudyActivity : AppCompatActivity() {
 
     private fun bindCurrentFlashcard() {
         val card = dueFlashcards.firstOrNull() ?: return
+        val courseLabel = courseNameById[card.courseId]
+        if (isAllDueMode && !courseLabel.isNullOrBlank()) {
+            flashcardCourseBadge.visibility = View.VISIBLE
+            flashcardCourseBadge.text = courseLabel
+        } else {
+            flashcardCourseBadge.visibility = View.GONE
+        }
         flashcardSideLabel.setText(
             if (showingFlashcardBack) R.string.study_flashcard_back_label else R.string.study_flashcard_front_label
         )
+        flashcardCardMetaText.text = if (card.repetitions == 0) {
+            getString(R.string.study_flashcard_meta_new)
+        } else {
+            getString(R.string.study_flashcard_meta_reviewed, card.repetitions, card.intervalDays)
+        }
         flashcardContentText.text = if (showingFlashcardBack) card.back else card.front
         flashcardFlipHintText.visibility = if (showingFlashcardBack) View.GONE else View.VISIBLE
         flashcardRatingRow.visibility = if (showingFlashcardBack) View.VISIBLE else View.GONE
+        if (showingFlashcardBack) {
+            bindSm2RatingHints(card)
+        }
+    }
+
+    private fun bindSm2RatingHints(card: StudyFlashcard) {
+        val now = DateTimeUtils.nowMillis()
+        rateAgainButton.text = getString(
+            R.string.study_flashcard_rating_with_interval,
+            getString(R.string.study_flashcard_again),
+            FlashcardReviewScheduler.previewIntervalLabel(card, FlashcardRating.AGAIN, now)
+        )
+        rateHardButton.text = getString(
+            R.string.study_flashcard_rating_with_interval,
+            getString(R.string.study_flashcard_hard),
+            FlashcardReviewScheduler.previewIntervalLabel(card, FlashcardRating.HARD, now)
+        )
+        rateGoodButton.text = getString(
+            R.string.study_flashcard_rating_with_interval,
+            getString(R.string.study_flashcard_good),
+            FlashcardReviewScheduler.previewIntervalLabel(card, FlashcardRating.GOOD, now)
+        )
+        rateEasyButton.text = getString(
+            R.string.study_flashcard_rating_with_interval,
+            getString(R.string.study_flashcard_easy),
+            FlashcardReviewScheduler.previewIntervalLabel(card, FlashcardRating.EASY, now)
+        )
     }
 
     private fun rateCurrentFlashcard(rating: FlashcardRating) {
@@ -778,14 +1125,17 @@ class CourseStudyActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val cards = withContext(Dispatchers.IO) {
                 flashcardRepository.updateReviewState(updated)
-                flashcardRepository.getFlashcardsByCourse(courseId)
+                if (isAllDueMode) {
+                    flashcardRepository.getAllFlashcards()
+                } else {
+                    flashcardRepository.getFlashcardsByCourse(courseId)
+                }
             }
             updateFlashcardData(cards)
         }
     }
 
     private fun recordFlashcardStudyIfNeeded() {
-        val course = currentCourse ?: return
         if (flashcardReviewedCount <= 0 || flashcardSessionStartMs <= 0L) return
         val start = flashcardSessionStartMs
         val end = DateTimeUtils.nowMillis()
@@ -793,11 +1143,15 @@ class CourseStudyActivity : AppCompatActivity() {
         flashcardSessionStartMs = 0L
         flashcardReviewedCount = 0
         val durationSec = ((end - start) / 1000L).toInt().coerceAtLeast(60)
+        val recordCourseId = currentCourse?.id
+        val recordTitle = currentCourse?.let {
+            getString(R.string.study_flashcard_record_title, it.name)
+        } ?: getString(R.string.study_flashcard_all_due_record_title)
         lifecycleScope.launch(Dispatchers.IO) {
             studyRecordRepository.addStudyRecord(
                 StudyRecord(
-                    courseId = course.id,
-                    title = getString(R.string.study_flashcard_record_title, course.name),
+                    courseId = recordCourseId,
+                    title = recordTitle,
                     durationSec = durationSec,
                     recordDate = DateTimeUtils.todayDate(),
                     startAt = start,
@@ -897,6 +1251,7 @@ class CourseStudyActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_COURSE_ID = "extra_course_id"
         const val EXTRA_INITIAL_TAB = "extra_initial_tab"
+        const val COURSE_ID_ALL = ProactiveGuidanceEngine.COURSE_ID_ALL_FLASHCARDS
         const val TAB_TUTOR = 0
         const val TAB_QUIZ = 1
         const val TAB_FLASHCARDS = 2
@@ -907,6 +1262,12 @@ class CourseStudyActivity : AppCompatActivity() {
             return Intent(context, CourseStudyActivity::class.java)
                 .putExtra(EXTRA_COURSE_ID, courseId)
                 .putExtra(EXTRA_INITIAL_TAB, initialTab)
+        }
+
+        fun intentForAllDueFlashcards(context: Context): Intent {
+            return Intent(context, CourseStudyActivity::class.java)
+                .putExtra(EXTRA_COURSE_ID, COURSE_ID_ALL)
+                .putExtra(EXTRA_INITIAL_TAB, TAB_FLASHCARDS)
         }
     }
 }

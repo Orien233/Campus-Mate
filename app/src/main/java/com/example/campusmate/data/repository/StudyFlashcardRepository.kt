@@ -71,6 +71,24 @@ class StudyFlashcardRepository(context: Context) {
         return resolver.update(StudyFlashcards.buildItemUri(card.id), values, null, null) > 0
     }
 
+    fun updateFlashcardContent(id: Long, front: String, back: String): Boolean {
+        require(id > 0L) { "Flashcard id is required." }
+        val cleanFront = front.trim()
+        val cleanBack = back.trim()
+        if (cleanFront.isBlank() || cleanBack.isBlank()) return false
+        val values = ContentValues().apply {
+            put(StudyFlashcards.COLUMN_FRONT, cleanFront)
+            put(StudyFlashcards.COLUMN_BACK, cleanBack)
+        }
+        return resolver.update(StudyFlashcards.buildItemUri(id), values, null, null) > 0
+    }
+
+    fun getAllFlashcards(): List<StudyFlashcard> {
+        return query(
+            sortOrder = "${StudyFlashcards.COLUMN_NEXT_REVIEW_AT} ASC, ${BaseColumns._ID} ASC"
+        )
+    }
+
     fun getFlashcardsByCourse(courseId: Long): List<StudyFlashcard> {
         return query(
             selection = "${StudyFlashcards.COLUMN_COURSE_ID}=?",

@@ -1,5 +1,6 @@
 package com.example.campusmate.domain.ai.study
 
+import com.example.campusmate.data.model.AiMemory
 import com.example.campusmate.domain.llm.LlmJsonPayloadExtractor
 import org.json.JSONArray
 import org.json.JSONObject
@@ -75,6 +76,37 @@ object CourseStudyValidator {
                 }
             }
         }.distinctBy { it.front.lowercase() }
+    }
+
+    fun parseMaterialSummary(rawText: String): CourseMaterialSummary? {
+        val json = extractObject(rawText) ?: return null
+        val overview = json.optString("overview", "").trim().take(400)
+        if (overview.isBlank()) return null
+        val keyConcepts = readStringList(json.optJSONArray("keyConcepts"), 6, 120)
+        val examFocus = readStringList(json.optJSONArray("examFocus"), 5, 120)
+        return CourseMaterialSummary(
+            overview = overview,
+            keyConcepts = keyConcepts,
+            examFocus = examFocus
+        )
+    }
+
+    fun parseSessionTakeaways(rawText: String): List<CourseSessionTakeaway> {
+        val json = extractObject(rawText) ?: return emptyList()
+        val array = json.optJSONArray("takeaways") ?: return emptyList()
+        return buildList {
+            for (i in 0 until minOf(array.length(), 4)) {
+                val item = array.optJSONObject(i) ?: continue
+                val content = item.optString("content", "").trim().take(AiMemory.MAX_CONTENT_LENGTH)
+                if (content.isBlank()) continue
+                val category = when (item.optString("category", "").trim().lowercase()) {
+                    "goal" -> AiMemory.CATEGORY_GOAL
+                    "habit" -> AiMemory.CATEGORY_HABIT
+                    else -> AiMemory.CATEGORY_OTHER
+                }
+                add(CourseSessionTakeaway(category = category, content = content))
+            }
+        }.distinctBy { it.content.lowercase() }
     }
 
     private fun extractObject(rawText: String): JSONObject? {

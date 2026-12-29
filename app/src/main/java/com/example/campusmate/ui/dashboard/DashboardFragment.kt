@@ -271,8 +271,11 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     private fun handleProactiveAction(item: ProactiveGuidanceItem) {
         when (item.action) {
             ProactiveGuidanceAction.OPEN_FLASHCARDS -> {
-                item.targetCourseId?.let { id ->
-                    startActivity(CourseStudyActivity.intentFor(requireContext(), id, CourseStudyActivity.TAB_FLASHCARDS))
+                val targetId = item.targetCourseId
+                if (targetId == CourseStudyActivity.COURSE_ID_ALL) {
+                    startActivity(CourseStudyActivity.intentForAllDueFlashcards(requireContext()))
+                } else if (targetId != null && targetId > 0L) {
+                    startActivity(CourseStudyActivity.intentFor(requireContext(), targetId, CourseStudyActivity.TAB_FLASHCARDS))
                 }
             }
             ProactiveGuidanceAction.OPEN_COURSE_QUIZ -> {
